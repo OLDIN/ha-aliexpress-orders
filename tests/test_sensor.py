@@ -58,10 +58,12 @@ PARCELS = {
 }
 
 
-async def setup_with_parcels(hass: HomeAssistant, hass_storage: dict) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, unique_id="1234", data={"cookie": COOKIE}, title="AliExpress")
+async def setup_with_parcels(
+    hass: HomeAssistant, hass_storage: dict, parcels: dict[str, Parcel] | None = None, unique_id: str = "1234"
+) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=unique_id, data={"cookie": COOKIE}, title="AliExpress")
     entry.add_to_hass(hass)
-    state = StoredState(parcels=PARCELS, initialized=True, last_ali_sync=NOW)
+    state = StoredState(parcels=PARCELS if parcels is None else parcels, initialized=True, last_ali_sync=NOW)
     hass_storage[f"{DOMAIN}.{entry.entry_id}"] = {
         "version": 1,
         "minor_version": 1,

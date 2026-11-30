@@ -48,3 +48,10 @@ def test_prefix_without_original_is_just_the_label() -> None:
 
 def test_trigger_codes() -> None:
     assert TRIGGER_CODES == frozenset({"AE_CC_HO_OUT_SUCCESS", "AE_LH_POST_COLLECTION"})
+
+
+def test_ukrainian_original_wins() -> None:
+    assert (
+        ali_event_text("AE_SC_OUTBOUND_SUCCESS", "Виїхало із сортувального центру") == "Виїхало із сортувального центру"
+    )
+    assert ali_event_text("AE_GTMS_SIGNED", "Посилку вручено") == "Посилку вручено"

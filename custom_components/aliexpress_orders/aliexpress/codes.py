@@ -1,12 +1,17 @@
 """AliExpress tracking codes (`trackingPrimaryCode`): Ukrainian texts and the statuses they imply.
 
-Only codes whose meaning was seen on real parcels get their own text; families get a label in front
-of AliExpress's own text; anything else keeps AliExpress's text as it is.
+Tracking is requested with `_lang: uk_UA`, so AliExpress's own Ukrainian text is kept as it is.
+For an English text, only codes whose meaning was seen on real parcels get their own text; families
+get a label in front of AliExpress's text; anything else keeps AliExpress's text.
 """
 
 from __future__ import annotations
 
+import re
+
 from ..models import ParcelStatus
+
+_CYRILLIC = re.compile("[А-Яа-яІіЇїЄєҐґ]")
 
 _EXACT_TEXT = {
     "AE_GTMS_STA_SIGNED": "Прибула в пункт видачі",
@@ -35,6 +40,8 @@ TRIGGER_CODES = frozenset({"AE_CC_HO_OUT_SUCCESS", "AE_LH_POST_COLLECTION"})
 
 
 def ali_event_text(code: str, original: str) -> str:
+    if _CYRILLIC.search(original):
+        return original
     if code in _EXACT_TEXT:
         return _EXACT_TEXT[code]
     for prefix, label in _PREFIX_LABEL:

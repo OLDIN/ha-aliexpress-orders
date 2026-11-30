@@ -93,7 +93,7 @@ def test_fake_examples_pass(tmp_path):
 - [x] **Step 5: Add the integration skeleton:** `__init__.py` with an empty `async_setup_entry` returning True, plus the manifest and `hacs.json` `{"name": "AliExpress Orders", "render_readme": true, "homeassistant": "2024.11.0"}`. `NOTICE` names ha-ukrposhta, ha-nova-post and ha-meest (MIT, ha-parcel-integrations). `tests/conftest.py` has the `auto_enable_custom_integrations` fixture.
 - [x] **Step 6: Run:** `scripts/check.sh`. Expected: `✅ all local checks passed` (hassfest clean).
 - [x] **Step 7: Owner writes the real numbers from the 2026-11-30 probe into `.hygiene-deny`.** Run `git status --ignored` and confirm `.hygiene-deny` is ignored.
-- [ ] **Step 8: Commit, then (after the owner confirms right before this outward step) create the remote and push.** `gh repo create OLDIN/ha-aliexpress-orders --public --source . --push`; set the description and the topics `home-assistant`, `hacs`, `aliexpress`, `ukrposhta`, `nova-poshta` (HACS validation needs them). Check that CI is green.
+- [x] **Step 8: Commit, then (after the owner confirms right before this outward step) create the remote and push.** `gh repo create OLDIN/ha-aliexpress-orders --public --source . --push`; set the description and the topics `home-assistant`, `hacs`, `aliexpress`, `ukrposhta`, `nova-poshta` (HACS validation needs them). Check that CI is green.
 
 ```bash
 git add -A && git commit -m "chore: bootstrap aliexpress_orders repository"
@@ -120,7 +120,7 @@ Every later parser test uses the fixtures from this task.
   5. whether `_lang=uk_UA` returns Ukrainian `trackingDetailDesc`;
   6. whether the last 4 digits of `orderId` match across all orders.
 
-- [ ] **Step 1: Owner saves a sanitized HAR.** Open the orders page, click "View more orders" once, then DevTools → Network → Export HAR (sanitized). Claude checks the HAR has no `cookie` / `set-cookie` headers (reuse the scratchpad `har_check.py` logic), then prints only the mtop request lines (api, method, data keys) for the page-2 call. Record the result as fact 1.
+- [x] **Step 1: Owner saves a sanitized HAR.** Open the orders page, click "View more orders" once, then DevTools → Network → Export HAR (sanitized). Claude checks the HAR has no `cookie` / `set-cookie` headers (reuse the scratchpad `har_check.py` logic), then prints only the mtop request lines (api, method, data keys) for the page-2 call. Record the result as fact 1.
 - [x] **Step 2: Write the failing redaction tests** (all inputs invented):
 
 ```python
@@ -171,13 +171,13 @@ def test_numbers_inside_free_text():
   - `itemImgUrl` and any `alicdn.com` URL → `https://example.invalid/img/<n>.jpg`.
   - `storeName` → `Store <n>`; `itemTitle` → `Item <n>`; `skuAttrs` → `Option <n>`.
   - Remaining digit runs ≥ 6 inside text → zeros.
-- [ ] **Step 5: Write `tools/ali_dump.py`** (the owner runs it as `/opt/homebrew/bin/uv run tools/ali_dump.py ~/ali-cookies.txt`).
+- [x] **Step 5: Write `tools/ali_dump.py`** (the owner runs it as `/opt/homebrew/bin/uv run tools/ali_dump.py ~/ali-cookies.txt`).
   - It fetches the init page, page 2 (request from fact 1), and `querydetail` for up to 8 orders, including one in each status seen.
   - It makes one extra `querydetail` call with `_lang=uk_UA`.
   - It writes redacted files only and prints just file names and facts 2–6, never cookies or raw values.
-- [ ] **Step 6: Owner runs it; Claude checks the output.** Claude greps the fixtures for names, street addresses and phone patterns, then runs `python3 tools/hygiene_check.py tests/fixtures/**/*`. Expected: no findings. Fill `tests/fixtures/aliexpress/README.md` with facts 1–6.
+- [x] **Step 6: Owner runs it; Claude checks the output.** Claude greps the fixtures for names, street addresses and phone patterns, then runs `python3 tools/hygiene_check.py tests/fixtures/**/*`. Expected: no findings. Fill `tests/fixtures/aliexpress/README.md` with facts 1–6.
 - [x] **Step 7: Write `tools/carrier_dump.py` and run it.** Fetch Ukrposhta for two S10 numbers and one unknown, and Nova Poshta (`Accept-Language: uk`) for one `AENM` number and one unknown. Real numbers come from `.hygiene-deny`, and the output goes through `Redactor`. The 404 bodies (`{"message":"Shipment not found"}`, `{"errors":{"errorMessage":"not_found"}}`) are saved as they are. Meest: copy one tracking XML fixture from ha-meest's tests with attribution in `tests/fixtures/carriers/README.md`, plus a hand-made empty `result_table` XML.
-- [ ] **Step 8: Run `pytest -q` and `scripts/check.sh`, then commit.**
+- [x] **Step 8: Run `pytest -q` and `scripts/check.sh`, then commit.**
 
 ```bash
 git add tools tests && git commit -m "test: add redaction tool and sanitized AliExpress and carrier fixtures"
@@ -257,7 +257,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `ali_status(code: str) -> ParcelStatus | None`;
   - `TRIGGER_CODES = frozenset({"AE_CC_HO_OUT_SUCCESS", "AE_LH_POST_COLLECTION"})`.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_parcel_roundtrip`: `Parcel.from_dict(p.to_dict()) == p`, including timezone-aware datetimes and `notified`.
   - `test_parse_init_page` on `order_list_init.json`: orders count, `has_more`, the first order's lines (redacted titles `Item N`), and `state` per the facts table.
   - `test_parse_page2` on `order_list_page2.json`: same shape.
@@ -266,8 +266,8 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `test_codes`:
     - `ali_status("AE_GTMS_STA_SIGNED") is AT_PICKUP_POINT`; `ali_status("AE_GTMS_SIGNED") is DELIVERED`; `ali_status("AE_GTMS_DEL_FAILURE") is None`;
     - `ali_event_text("AE_GTMS_DEL_FAILURE", "x") == "Змінено на самовивіз"`; `ali_event_text("AE_SC_OUTBOUND", "Left") == "Сортувальний центр: Left"`; `ali_event_text("AE_NEW", "Raw") == "Raw"`.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement the models and parsers.**
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement the models and parsers.**
   - `parse_order_page` walks `data["data"]`. Orders come from components whose key starts with `pc_om_list_order_` (`fields`); pagination comes from `pc_om_list_body_` (`fields.hasMore`, `fields.pageIndex`).
   - `order_state` maps each value from the facts table to exactly one state; unknown values → `SHIPPED`, so they get tracked rather than hidden.
   - Exact code texts:
@@ -282,8 +282,8 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
     - `AE_CC_EX_` «Експортна митниця»
     - `AE_LH_` «Перевезення до країни призначення»
     - `AE_TD_TRANS_` «Транзитна країна»
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: parcel models and AliExpress order/tracking parsers"`
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: parcel models and AliExpress order/tracking parsers"`
 
 ### Task 5: Carrier interface and Ukrposhta tracker
 
@@ -373,7 +373,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `visible(parcel: Parcel, now: datetime) -> bool`;
   - `parcel_title(parcel: Parcel) -> str`.
 
-- [ ] **Step 1: Write failing tests** (hand-built orders and lines with fake numbers).
+- [x] **Step 1: Write failing tests** (hand-built orders and lines with fake numbers).
   - `test_unshipped_order_becomes_pseudo_parcel`: id `order:<id>`, `AWAITING_SHIPMENT`.
   - `test_unpaid_and_closed_without_carrier_hidden`: `UNPAID` and `CLOSED` orders create no parcel. A `CLOSED` order whose parcel already has a carrier keeps it.
   - `test_pseudo_parcel_replaced_by_mail_no`: the new parcel `RK000000001LV` keeps `created_at`; the change has `old_status == AWAITING_SHIPMENT`.
@@ -386,10 +386,10 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `test_trigger_code_sets_probe_now`.
   - `test_purge_and_visible`: delivered 15 days ago → not `visible`; delivered 61 days ago or `updated_at` 61 days ago → purged.
   - `test_parcel_title`: `"Item 1"`, `"Item 1 і ще 2"`; first title cut to 40 characters with `…`.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Items without `order_line_ids` take all lines of the order. Ali texts go through `ali_event_text`. History source is `"aliexpress"` or the carrier value.
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: merge orders, tracking and carrier data into parcels"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.** Items without `order_line_ids` take all lines of the order. Ali texts go through `ali_event_text`. History source is `"aliexpress"` or the carrier value.
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: merge orders, tracking and carrier data into parcels"`
 
 ### Task 9: Coordinator — AliExpress sync, store, captcha and auth
 
@@ -411,7 +411,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `ParcelNotifier` is a forward reference to Task 13. Until then, pass `None` and guard every use.
 - Constants in `const.py`: `ALI_SYNC_INTERVAL = timedelta(hours=3)`, `FORCED_SYNC_MIN = timedelta(minutes=10)`, `ALI_CALL_GAP = 2.0`, `MAX_LIST_PAGES = 5`, `CAPTCHA_PAUSE = timedelta(hours=6)`, `ALI_TRACKING_RECHECK = timedelta(hours=24)`.
 
-- [ ] **Step 1: Write failing tests** (mock `MtopClient.call` by api; patch `asyncio.sleep`; use `freezer`).
+- [x] **Step 1: Write failing tests** (mock `MtopClient.call` by api; patch `asyncio.sleep`; use `freezer`).
   - `test_sync_fetches_pages_until_no_unfinished`: page 1 has unfinished orders and `has_more`; page 2 has only FINISHED/CLOSED → no page 3. Never more than `MAX_LIST_PAGES`.
   - `test_tracking_only_for_needed_orders`: `querydetail` runs for unfinished orders whose parcels have no carrier, or whose `last_ali_tracking` is older than 24 h; it does not run for FINISHED/CLOSED or for parcels with a carrier and a fresh `last_ali_tracking`.
   - `test_sync_respects_interval`: a second update within 3 h makes no `LIST_API` call; with `forced=True` it does, unless the last forced sync was less than 10 min ago.
@@ -419,14 +419,14 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `test_auth_failure_keeps_carriers_and_notifies_once`: `AliAuthError` → `entry.async_start_reauth` called once and `ali_state == "auth_failed"`; the update still succeeds (carrier polling, added in Task 10, keeps running); the notifier's `async_session_expired` is called once across two updates; it is called again after a later successful sync and a new failure.
   - `test_cookie_changes_persist`: `on_cookies` → `entry.data["cookie"]` updated without a reload.
   - `test_first_sync_marks_initialized`: after the first successful sync, `state.initialized is True` and the store is saved.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.**
   - The list request sends `{"statusTab": None, "renderType": "init", "clientPlatform": "pc", "shipToCountry": region, "_lang": lang, "timeZone": gmt_offsets(now)[0]}`.
   - The tracking request sends `{"tradeOrderId": oid, "tradeOrderLineId": "", "terminalType": "PC", "needPageDisplayInfo": True, "timeZone": gmt_offsets(now)[1], "_lang": lang, "_currency": "USD"}`.
   - `region` and `lang` come from cookie `aep_usuc_f` (`region`, `b_locale`), with defaults `"UA"` and `"en_US"`; use `uk_UA` if fact 5 says it works. Page 2 follows fact 1.
   - Sleep `ALI_CALL_GAP` between AliExpress calls. AliExpress failures never raise `UpdateFailed` while carriers can still run.
-- [ ] **Step 4: Run the tests.** Expected: PASS.
-- [ ] **Step 5: Commit.** `git commit -m "feat: coordinator syncs AliExpress with backoff, reauth and persistence"`
+- [x] **Step 4: Run the tests.** Expected: PASS.
+- [x] **Step 5: Commit.** `git commit -m "feat: coordinator syncs AliExpress with backoff, reauth and persistence"`
 
 ### Task 10: Coordinator — carrier detection, polling and events
 
@@ -441,17 +441,17 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - event types in `const.py`: `EVENT_STATUS_CHANGED = "aliexpress_orders_parcel_status_changed"` (data: `parcel_id`, `old_status`, `new_status`, `carrier`, `title`) and `EVENT_HANDED_OVER = "aliexpress_orders_parcel_handed_over"` (data: `parcel_id`, `carrier`, `carrier_ref`, `title`);
   - constants `QUIET_START = time(0, 0)`, `QUIET_END = time(6, 0)`, `PROBE_INTERVAL = timedelta(hours=6)`.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_known_carrier_polled_hourly_not_at_night`: at 03:00 local, no tracker calls; at 07:00, one call per parcel with a carrier that is not delivered.
   - `test_detection_order_and_cache`: for an S10 number, UP returns `None` and NP returns a result → carrier is NP; the next updates never call UP for this parcel.
   - `test_probe_interval_and_trigger`: a parcel without a carrier is probed again only after 6 h, but immediately after `probe_now` is set by a trigger code.
   - `test_carrier_error_keeps_parcel`: `CarrierError` → status, carrier and `last_probe` unchanged; the update does not fail.
   - `test_events_fired_after_first_sync_only`: no events on the first sync; then exactly one `handed_over` and one `status_changed` for the first carrier result.
   - `test_restart_keeps_state_and_dedupe`: build a coordinator, sync, save; build a new coordinator from the same store. Parcels, history, carrier and `notified` are equal, and no event fires for unchanged parcels.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.** `_async_update_data` runs AliExpress sync when it is due and not paused, then carrier polling and detection, then `purge`, then saves. Events and pushes fire only when `state.initialized` was already `True` before this update. Carrier calls go one after another with a 1 s gap.
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: detect and poll Ukrainian carriers, fire parcel events"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.** `_async_update_data` runs AliExpress sync when it is due and not paused, then carrier polling and detection, then `purge`, then saves. Events and pushes fire only when `state.initialized` was already `True` before this update. Carrier calls go one after another with a 1 s gap.
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: detect and poll Ukrainian carriers, fire parcel events"`
 
 ### Task 11: Config flow, reauth, setup and unload
 
@@ -471,17 +471,17 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `async_setup` registers the WebSocket API, frontend and services once (filled in Tasks 12 and 14).
 - Field description copy (uk): «Відкрий aliexpress.com, увійди, DevTools → Network → будь-який запит до aliexpress.com → Request Headers → скопіюй значення `cookie` повністю». en: the same in English.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_user_flow_creates_entry` (validation mocked): data holds the normalized cookie; title «AliExpress».
   - `test_user_flow_errors`: each of the four errors comes back on the form.
   - `test_duplicate_account_aborts`: `already_configured`.
   - `test_reauth_updates_cookie_and_reloads`: `reauth_successful`; entry data replaced; entry reloaded.
   - `test_setup_and_unload`: an entry with mocked network reaches `ConfigEntryState.LOADED`; `entry.runtime_data` is a `ParcelsCoordinator`; unload returns True. Task 12 adds the sensor assertions.
   - `test_setup_does_not_log_cookie`: `caplog` text does not contain the cookie value.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Validation runs one `LIST_API` call through a temporary `MtopClient` on a fresh session with `DummyCookieJar`.
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push` (hassfest checks strings).
-- [ ] **Step 5: Commit.** `git commit -m "feat: config flow with cookie paste and reauth"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.** Validation runs one `LIST_API` call through a temporary `MtopClient` on a fresh session with `DummyCookieJar`.
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push` (hassfest checks strings).
+- [x] **Step 5: Commit.** `git commit -m "feat: config flow with cookie paste and reauth"`
 
 ### Task 12: Sensors, refresh service and diagnostics
 
@@ -499,11 +499,11 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 - Produces: service `aliexpress_orders.refresh` (no fields). It calls `async_force_refresh` on every loaded entry, which always polls carriers and runs the AliExpress sync only if the last forced sync was ≥ 10 min ago.
 - Produces: `async_get_config_entry_diagnostics` with `cookie` redacted. Parcels go through `async_redact_data` for `mail_no`, `origin_mail_no`, `carrier_ref`, `orders`, `order_id`, `order_line_id`, `image`, `title`.
 
-- [ ] **Step 1: Write failing tests.** The four entity ids with their states and attributes for a seeded coordinator. `test_refresh_rate_limited`: a second call within 10 min makes no `LIST_API` call but still polls carriers. `test_diagnostics_redacted`: neither the cookie value nor `RK000000001LV` appears in the JSON dump.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: parcel count sensors, refresh service, redacted diagnostics"`
+- [x] **Step 1: Write failing tests.** The four entity ids with their states and attributes for a seeded coordinator. `test_refresh_rate_limited`: a second call within 10 min makes no `LIST_API` call but still polls carriers. `test_diagnostics_redacted`: neither the cookie value nor `RK000000001LV` appears in the JSON dump.
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: parcel count sensors, refresh service, redacted diagnostics"`
 
 ### Task 13: Push notifications via ha-notify-subscriptions
 
@@ -526,17 +526,17 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - session: title `"AliExpress: сесія закінчилась"`; message `"Встав cookies заново: Налаштування → Пристрої та служби → AliExpress Orders."`
 - Topic is created via `notify_subscriptions.set_topic` with `{"id": "parcels", "name": "Посилки", "icon": "mdi:package-variant-closed", "default_mode": "off"}`. Owner's decision 2026-11-30: parcel pushes are the owner's only. Today that means the topic is off by default and only the owner subscribes; once ha-notify-subscriptions gets private topics (`allowed_users`, its own TODO), the owner limits «Посилки» to themselves. So the integration creates the topic **once per HA install** (domain-level flag, shared by all entries, kept across restarts and re-adding the integration) and never calls `set_topic` again, so a later access restriction is never overwritten. If the owner deletes the topic, it is not recreated, and a failing `send` is logged at debug level, not raised. It is called only when `hass.services.has_service("notify_subscriptions", "send")`. This admin service accepts calls without a user context.
 
-- [ ] **Step 1: Write failing tests** (`async_mock_service(hass, "notify_subscriptions", "send" | "set_topic")`).
+- [x] **Step 1: Write failing tests** (`async_mock_service(hass, "notify_subscriptions", "send" | "set_topic")`).
   - `test_messages_exact`: all four texts, including the Ukrposhta reminder line and the omitted location line.
   - `test_topic_created_once`: two entries and a restart (new `ParcelNotifier` on the same storage) → exactly one `set_topic` call, with `default_mode == "off"`.
   - `test_send_failure_is_not_raised`: the `send` mock raises `ServiceValidationError` (unknown topic) → `async_parcel_moment` returns normally, and the moment is still marked in `notified`.
   - `test_moment_deduplicated`.
   - `test_no_notify_subscriptions_is_silent`: no service → no error, no calls.
   - `test_first_sync_silent`: coordinator with a mocked notifier → no calls on the first sync.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: push key parcel moments through notify_subscriptions"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: push key parcel moments through notify_subscriptions"`
 
 ### Task 14: WebSocket subscription and card resource
 
@@ -559,14 +559,14 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   `order_url = f"https://www.aliexpress.com/p/order/detail.html?orderId={order_id}"`. Times are ISO strings.
 - Produces: `frontend.async_register_frontend(hass)`, a copy of the notify-subscriptions version with `STATIC_URL = "/aliexpress_orders_static"` and `CARD_FILE = "aliexpress-orders-card.js"`.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_subscribe_sends_and_updates`: initial message, then a second one after `coordinator.async_set_updated_data`.
   - `test_view_hides_old_delivered_and_merges_entries`.
   - `test_resource_registered_once_with_version` (the same cases as notify-subscriptions `test_frontend.py`).
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: websocket parcel feed and card resource registration"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: websocket parcel feed and card resource registration"`
 
 ### Task 15: Card look, decided with the owner
 

@@ -1,0 +1,13 @@
+"""Ukrainian carrier trackers behind one interface."""
+
+from __future__ import annotations
+
+import aiohttp
+
+from ..models import Carrier
+from .base import CarrierTracker
+from .ukrposhta import UkrposhtaTracker
+
+
+def build_trackers(session: aiohttp.ClientSession) -> dict[Carrier, CarrierTracker]:
+    return {Carrier.UKRPOSHTA: UkrposhtaTracker(session)}

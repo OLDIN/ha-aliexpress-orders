@@ -65,19 +65,26 @@
 
 ```python
 def test_flags_cookie_value(tmp_path):
-    f = tmp_path / "a.txt"; f.write_text("x\ncookie: _m_h5_tk=0123456789abcdef_1700000000000; a=b\n")  # hygiene: allow
+    f = tmp_path / "a.txt"
+    f.write_text("x\ncookie: _m_h5_tk=0123456789abcdef_1700000000000; a=b\n")  # hygiene: allow
     assert check_files([f], set()) == [(f, 2, "_m_h5_tk")]
 
+
 def test_ignores_code_and_docs_mentions(tmp_path):
-    f = tmp_path / "a.py"; f.write_text('jar.get("_m_h5_tk")\n# (`_m_h5_tk=`, `cookie2=`)\n')
+    f = tmp_path / "a.py"
+    f.write_text('jar.get("_m_h5_tk")\n# (`_m_h5_tk=`, `cookie2=`)\n')
     assert check_files([f], set()) == []
 
+
 def test_flags_denied_value(tmp_path):
-    f = tmp_path / "b.json"; f.write_text('{"mailNo": "RK999999999LV"}')
+    f = tmp_path / "b.json"
+    f.write_text('{"mailNo": "RK999999999LV"}')
     assert check_files([f], {"RK999999999LV"}) == [(f, 1, "RK999999999LV")]
 
+
 def test_fake_examples_pass(tmp_path):
-    f = tmp_path / "c.md"; f.write_text("RK000000001LV AENM0000000003 20700000000001")
+    f = tmp_path / "c.md"
+    f.write_text("RK000000001LV AENM0000000003 20700000000001")
     assert check_files([f], set()) == []
 ```
 
@@ -118,22 +125,41 @@ Every later parser test uses the fixtures from this task.
 
 ```python
 def test_tracking_numbers_get_consistent_fakes_of_same_format():
-    r = Redactor(); out = r.redact({"a": "RK123456785LV", "b": ["RK123456785LV", "AENM0012345678"]})
+    r = Redactor()
+    out = r.redact({"a": "RK123456785LV", "b": ["RK123456785LV", "AENM0012345678"]})
     assert out["a"] == out["b"][0] != "RK123456785LV"
     assert re.fullmatch(r"RK\d{9}LV", out["a"]) and re.fullmatch(r"AENM\d{10}", out["b"][1])
+
 
 def test_order_ids_keep_length_and_change():
     out = Redactor().redact({"orderId": "3051234567891234"})
     assert len(out["orderId"]) == 16 and out["orderId"] != "3051234567891234"
 
+
 def test_personal_fields_and_urls():
-    out = Redactor().redact({"receiverName": "Ivan", "phone": "+380...", "address": {"x": 1},
-                             "itemImgUrl": "https://ae01.alicdn.com/kf/S1.jpg", "storeName": "Shop", "itemTitle": "Real thing"})
-    assert out == {"receiverName": "REDACTED", "phone": "REDACTED", "address": "REDACTED",
-                   "itemImgUrl": "https://example.invalid/img/1.jpg", "storeName": "Store 1", "itemTitle": "Item 1"}
+    out = Redactor().redact(
+        {
+            "receiverName": "Ivan",
+            "phone": "+380...",
+            "address": {"x": 1},
+            "itemImgUrl": "https://ae01.alicdn.com/kf/S1.jpg",
+            "storeName": "Shop",
+            "itemTitle": "Real thing",
+        }
+    )
+    assert out == {
+        "receiverName": "REDACTED",
+        "phone": "REDACTED",
+        "address": "REDACTED",
+        "itemImgUrl": "https://example.invalid/img/1.jpg",
+        "storeName": "Store 1",
+        "itemTitle": "Item 1",
+    }
+
 
 def test_numbers_inside_free_text():
-    r = Redactor(); fake = r.redact("RK123456785LV")
+    r = Redactor()
+    fake = r.redact("RK123456785LV")
     assert r.redact("Parcel RK123456785LV arrived, code 1234567") == f"Parcel {fake} arrived, code 0000000"
 ```
 

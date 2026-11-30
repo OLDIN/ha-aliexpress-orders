@@ -27,3 +27,6 @@ tests/js/__snapshots__/*-diff.png
 .vscode/settings.json
 ha_config/
 .superpowers/
+
+# Real (redacted) dumps from the owner's accounts: local only, never in git
+tests/fixtures/private/

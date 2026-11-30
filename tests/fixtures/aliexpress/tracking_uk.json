@@ -1,0 +1,91 @@
+{
+ "module": {
+  "isTrackingV2": true,
+  "trackingDetailLineList": [
+   {
+    "mailNo": "RC000000002EE",
+    "originMailNo": "AP00000000000001",
+    "logisticsCarrierName": "AliExpress Selection Standard",
+    "detailList": [
+     {
+      "time": 1795863900000,
+      "trackingName": "У дорозі",
+      "trackingDetailDesc": "Виїхало з транзитної країни/регіону",
+      "trackingPrimaryCode": "AE_TD_TRANS_DEPART",
+      "trackingSecondCode": "AE_TD_TRANS_DEPART"
+     },
+     {
+      "time": 1795856400000,
+      "trackingName": "У дорозі",
+      "trackingDetailDesc": "Прийнято до перевезення поштовою службою",
+      "trackingPrimaryCode": "AE_LH_POST_COLLECTION",
+      "trackingSecondCode": "AE_LH_POST_COLLECTION"
+     },
+     {
+      "time": 1795802400000,
+      "trackingName": "У дорозі",
+      "trackingDetailDesc": "Посилка прибула до транзитного центру",
+      "trackingPrimaryCode": "AE_TD_TRANS_ARRIVE",
+      "trackingSecondCode": "AE_TD_TRANS_ARRIVE"
+     },
+     {
+      "time": 1795485600000,
+      "trackingName": "У дорозі",
+      "trackingDetailDesc": "Виїхало з країни/регіону відправлення.",
+      "trackingPrimaryCode": "AE_LH_DEPART",
+      "trackingSecondCode": "AE_LH_DEPART"
+     },
+     {
+      "time": 1795446000000,
+      "trackingName": "Пройдено митне оформлення",
+      "trackingDetailDesc": "Завершено митне оформлення для експорту",
+      "trackingPrimaryCode": "AE_CC_EX_SUCCESS",
+      "trackingSecondCode": "AE_CC_EX_SUCCESS"
+     },
+     {
+      "time": 1795330800000,
+      "trackingName": "У дорозі",
+      "trackingDetailDesc": "Обробка в сортувальному центрі країни/регіону відправлення",
+      "trackingPrimaryCode": "AE_SC_INBOUND_SUCCESS",
+      "trackingSecondCode": "AE_SC_INBOUND_SUCCESS"
+     },
+     {
+      "time": 1795251600000,
+      "trackingName": "Замовлення відправлено",
+      "trackingDetailDesc": "Виїхало зі складу",
+      "trackingPrimaryCode": "AE_GWMS_OUTBOUND",
+      "trackingSecondCode": "AE_GWMS_OUTBOUND"
+     },
+     {
+      "time": 1795168800000,
+      "trackingName": "Обробка на складі",
+      "trackingDetailDesc": "Ваше замовлення пакується",
+      "trackingPrimaryCode": "AE_GWMS_ACCEPT",
+      "trackingSecondCode": "AE_GWMS_ACCEPT"
+     },
+     {
+      "time": 1795161600000,
+      "trackingName": "Замовлення оплачено",
+      "trackingDetailDesc": "Ваша посилка готується"
+     }
+    ],
+    "etaInfo": {
+     "beginEtaTime": 1797076800000,
+     "endEtaTime": 1797076800000,
+     "etaTimeText": "Dec. 12",
+     "etaSceneCode": "ETA"
+    },
+    "packageItemList": [
+     {
+      "count": 1,
+      "itemId": 1005000000000001,
+      "itemPic": "https://example.invalid/img/1.jpg",
+      "itemTitle": "Паяльник T12",
+      "skuDesc": "Color:Black",
+      "skuId": "12000000000000001"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "module": {
+  "isTrackingV2": true,
+  "trackingDetailLineList": [
+   {
+    "mailNo": "AENM0000000003",
+    "originMailNo": "AP00000000000003",
+    "logisticsCarrierName": "AliExpress Selection Standard",
+    "detailList": [
+     {
+      "time": 1793727120000,
+      "trackingName": "Delivered",
+      "trackingDetailDesc": "Package delivered.",
+      "trackingPrimaryCode": "AE_GTMS_SIGNED",
+      "trackingSecondCode": "AE_GTMS_SIGNED"
+     },
+     {
+      "time": 1793640720000,
+      "trackingName": "Ready for pickup",
+      "trackingDetailDesc": "Package arrived at pick-up point",
+      "trackingPrimaryCode": "AE_GTMS_STA_SIGNED",
+      "trackingSecondCode": "AE_GTMS_STA_SIGNED"
+     },
+     {
+      "time": 1793467920000,
+      "trackingName": "Domestic transit",
+      "trackingDetailDesc": "Package arrived at carrier facility",
+      "trackingPrimaryCode": "AE_GTMS_SC_ARRIVE",
+      "trackingSecondCode": "AE_GTMS_SC_ARRIVE"
+     },
+     {
+      "time": 1793295120000,
+      "trackingName": "Leaving customs",
+      "trackingDetailDesc": "Your package will soon be handed over to the domestic courier company.",
+      "trackingPrimaryCode": "AE_CC_HO_OUT_SUCCESS",
+      "trackingSecondCode": "AE_CC_HO_OUT_SUCCESS"
+     },
+     {
+      "time": 1793035920000,
+      "trackingName": "Flight departed",
+      "trackingDetailDesc": "Package leaving origin country/region.",
+      "trackingPrimaryCode": "AE_LH_DEPART",
+      "trackingSecondCode": "AE_LH_DEPART"
+     },
+     {
+      "time": 1792863120000,
+      "trackingName": "Preparing to ship",
+      "trackingDetailDesc": "Package left warehouse.",
+      "trackingPrimaryCode": "AE_GWMS_OUTBOUND",
+      "trackingSecondCode": "AE_GWMS_OUTBOUND"
+     }
+    ],
+    "etaInfo": {
+     "beginEtaTime": 1793727120000,
+     "endEtaTime": 1793727120000,
+     "etaTimeText": "Dec. 12",
+     "etaSceneCode": "ETA"
+    },
+    "packageItemList": [
+     {
+      "count": 1,
+      "itemId": 1005000000000004,
+      "itemPic": "https://example.invalid/img/4.jpg",
+      "itemTitle": "Лампа",
+      "skuDesc": "Color:Black",
+      "skuId": "12000000000000004"
+     }
+    ],
+    "logisticsCpInfo": {
+     "cpName": "Nova",
+     "cpContactPhoneList": "REDACTED"
+    }
+   }
+  ]
+ }
+}

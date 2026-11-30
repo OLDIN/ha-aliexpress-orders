@@ -1,4 +1,4 @@
-"""Save redacted responses of the public carrier trackers as test fixtures.
+"""Save redacted responses of the public carrier trackers for the owner's parcels (local only, git-ignored).
 
 No secrets are involved: these trackers are public. Real tracking numbers are read from the
 git-ignored `.hygiene-deny` and never printed; the saved files carry only fakes (see redact.py).
@@ -20,7 +20,7 @@ from urllib.parse import quote
 from redact import Redactor
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "tests" / "fixtures" / "carriers"
+OUT = ROOT / "tests" / "fixtures" / "private" / "carriers"  # git-ignored
 UP_URL = "https://www.ukrposhta.ua/status-tracking/0.0.1/statuses?barcode={}&lang=uk"
 UP_AUTH = {"Authorization": "Bearer c3e02b53-3b1d-386e-b676-141ffa054c57"}
 NP_URL = "https://api.novaposhta.ua/site/v.1.0/shipments/tracking/{}"

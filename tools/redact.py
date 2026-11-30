@@ -12,6 +12,11 @@ from collections import defaultdict
 from typing import Any
 
 REDACTED = "REDACTED"
+REDACTED_BLOB = "REDACTED_BLOB"
+# Compressed or signed page state (gzip in base64 starts with "H4sI"; mtop prefixes it with "^^$$…{$_$}"):
+# nothing can be checked inside, so it never goes into a fixture
+_BLOB = re.compile(r"H4sI|^\^\^\$\$")
+_BLOB_KEYS = frozenset({"signature"})
 
 _PERSONAL_KEY = re.compile(
     r"address|phone|mobile|email|receiver|contact|zip|post_?code|buyer.*name|login|member|nick", re.IGNORECASE
@@ -57,6 +62,8 @@ class Redactor:
     def _field(self, key: str, value: Any) -> Any:
         if _PERSONAL_KEY.search(key):
             return REDACTED
+        if isinstance(value, str) and (key in _BLOB_KEYS or _BLOB.search(value)):
+            return REDACTED_BLOB
         if key in _ID_KEYS and isinstance(value, (str, int)) and str(value).isdigit():
             fake = self._fake_digits(str(value))
             return int(fake) if isinstance(value, int) else fake

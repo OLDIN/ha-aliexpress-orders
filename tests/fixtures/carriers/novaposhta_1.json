@@ -1,0 +1,127 @@
+{
+ "number": "20700000000001",
+ "sender": {
+  "country_code": "CN",
+  "settlement": "Shenzhen"
+ },
+ "recipient": {
+  "country_code": "UA",
+  "settlement": "Київ"
+ },
+ "scheduled_delivery_date": "2026-11-03T19:00:00.000000Z",
+ "payer_type": "Recipient",
+ "total_weight": 0.5,
+ "tracking": [
+  {
+   "event": "FlightDeparted",
+   "event_name": "Відправлено з аеропорту",
+   "event_status": "passed",
+   "code": "80",
+   "date": "2026-10-27T22:30:40.000000Z",
+   "number": "AENM0000000003",
+   "division_name": "",
+   "settlement_name": "HONG KONG",
+   "country_code": "UA",
+   "operation": "create",
+   "parcel_number": "20700000000001",
+   "settlement_external_id": "",
+   "division_coordinates": {
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "event": "DeclarationCustomClearanceIsCompleted",
+   "event_name": "Митне оформлення завершено",
+   "event_status": "passed",
+   "code": "120",
+   "date": "2026-11-01T10:42:00.000000Z",
+   "number": "AENM0000000003",
+   "division_name": "",
+   "settlement_name": "Львів",
+   "country_code": "UA",
+   "operation": "create",
+   "parcel_number": "20700000000001",
+   "settlement_external_id": "",
+   "division_coordinates": {
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "event": "OrderRedirecting",
+   "event_name": "Змінено місце доставки",
+   "event_status": "passed",
+   "code": "104",
+   "date": "2026-11-01T11:51:00.000000Z",
+   "number": "AENM0000000003",
+   "division_name": "сортувальний центр",
+   "settlement_name": "Львів",
+   "country_code": "UA",
+   "operation": "create",
+   "parcel_number": "20700000000001",
+   "settlement_external_id": "",
+   "division_coordinates": {
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "event": "ArrivalRecipientWarehouse",
+   "event_name": "Прибула у відділення 1",
+   "event_status": "passed",
+   "code": "7",
+   "date": "2026-11-02T18:39:00.000000Z",
+   "number": "AENM0000000003",
+   "division_name": "відділення 1",
+   "settlement_name": "Київ",
+   "country_code": "UA",
+   "operation": "create",
+   "parcel_number": "20700000000001",
+   "settlement_external_id": "",
+   "division_coordinates": {
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "event": "ArrivalRecipientPostomat",
+   "event_name": "Прибула до поштомату 1",
+   "event_status": "passed",
+   "code": "8",
+   "date": "2026-11-03T16:45:00.000000Z",
+   "number": "AENM0000000003",
+   "division_name": "поштомат 1",
+   "settlement_name": "Київ",
+   "country_code": "UA",
+   "operation": "create",
+   "parcel_number": "20700000000001",
+   "settlement_external_id": "",
+   "division_coordinates": {
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "event": "ReceivedWarehouse",
+   "event_name": "Отримано у поштоматі 1",
+   "event_status": "passed",
+   "code": "9",
+   "date": "2026-11-03T17:32:00.000000Z",
+   "number": "AENM0000000003",
+   "division_name": "поштомат 1",
+   "settlement_name": "Київ",
+   "country_code": "UA",
+   "operation": "create",
+   "parcel_number": "20700000000001",
+   "settlement_external_id": "",
+   "division_coordinates": {
+    "latitude": null,
+    "longitude": null
+   }
+  }
+ ],
+ "alternative_numbers": [
+  "AENM0000000003"
+ ]
+}

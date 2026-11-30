@@ -119,3 +119,19 @@ def test_media_images_and_item_ids() -> None:
     assert isinstance(out["itemId"], int) and out["itemId"] != 1005001234567890 and len(str(out["itemId"])) == 16
     assert out["skuDesc"] == "Option 1"
     assert out["skuAttrs"] == [{"id": 14, "name": "Color", "text": "Option 2"}]
+
+
+def test_opaque_blobs_are_replaced() -> None:
+    data = {
+        "queryParams": "^^$$0123456789ABCDEF{$_$}H4sIAAAAAAAAAzEXAMPLEONLY",
+        "validateParams": "H4sIAAAAAAAAAzSYNTHETIC",
+        "signature": "0123456789abcdef0123456789abcdef",
+        "text": "plain words stay",
+    }
+    out = Redactor().redact(data)
+    assert out == {
+        "queryParams": "REDACTED_BLOB",
+        "validateParams": "REDACTED_BLOB",
+        "signature": "REDACTED_BLOB",
+        "text": "plain words stay",
+    }

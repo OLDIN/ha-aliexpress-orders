@@ -22,53 +22,51 @@ def _load(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-def _ms(value: int) -> datetime:
-    return datetime.fromtimestamp(value / 1000, tz=UTC)
-
-
 def test_parse_init_page() -> None:
     page = parse_order_page(_load("order_list_init.json"))
-    assert len(page.orders) == 10 and page.has_more is True and page.page_index == 1
+    assert len(page.orders) == 4 and page.has_more is True and page.page_index == 1
     first = page.orders[0]
-    assert first.order_id == "9000000000000002"
+    assert first.order_id == "8000000000000001"
     assert first.state is OrderState.SHIPPED and first.status_text == "Awaiting delivery"
-    assert first.store == "Store 1"
+    assert first.store == "Tool Store"
     line = first.lines[0]
     assert (line.order_line_id, line.product_id, line.sku_id) == (
-        "9000000000000003",
-        "9000000000000004",
-        "90000000000000005",
+        "8000000000000101",
+        "1005000000000001",
+        "12000000000000001",
     )
-    assert (line.title, line.quantity, line.image) == ("Item 1", 1, "https://example.invalid/img/1.jpg")
-    assert line.sku == "Color: Option 1"
-    assert [o.state for o in page.orders].count(OrderState.FINISHED) == 9
+    assert (line.title, line.quantity, line.image) == ("Паяльник T12", 1, "https://example.invalid/img/1.jpg")
+    assert line.sku == "Color: Black"
+    assert [o.state for o in page.orders].count(OrderState.FINISHED) == 3
+    assert page.orders[1].lines[0].quantity == 2
 
 
 def test_parse_page2() -> None:
     page = parse_order_page(_load("order_list_page2.json"))
-    assert len(page.orders) == 10 and page.page_index == 2 and page.has_more is True
-    assert {o.order_id for o in page.orders}.isdisjoint(
-        {o.order_id for o in parse_order_page(_load("order_list_init.json")).orders}
-    )
+    assert len(page.orders) == 2 and page.page_index == 2 and page.has_more is False
+    assert page.orders[0].state is OrderState.AWAITING_SHIPMENT  # unknown code 7, the text decides
 
 
 def test_parse_tracking_with_local_carrier() -> None:
-    (line,) = parse_tracking(_load("tracking_3.json"))
-    assert line.mail_no == "AENM9000000116" and line.origin_mail_no == "AP90000000000117"
+    (line,) = parse_tracking(_load("tracking_8000000000000004.json"))
+    assert line.mail_no == "AENM0000000003" and line.origin_mail_no == "AP00000000000003"
     assert line.shipping_method == "AliExpress Selection Standard"
     assert line.carrier_hint == "Nova"
-    assert line.eta == _ms(1793727132000)
-    assert line.sku_ids == ("90000000000000015",)
+    delivered = datetime(2026, 11, 3, 17, 32, tzinfo=UTC)
+    assert line.eta == delivered
+    assert line.sku_ids == ("12000000000000004",)
     assert [e.time for e in line.events] == sorted(e.time for e in line.events)
-    assert line.events[-1].code == "AE_GTMS_SIGNED" and line.events[-1].time == _ms(1793727132000)
-    assert len(line.events) == 27 and sum(1 for e in line.events if e.code == "") == 2
+    assert line.events[-1].code == "AE_GTMS_SIGNED" and line.events[-1].time == delivered
+    assert len(line.events) == 6
 
 
 def test_parse_tracking_still_abroad() -> None:
-    (line,) = parse_tracking(_load("tracking_1.json"))
-    assert line.mail_no == "RC900000110EE" and line.carrier_hint is None
-    assert line.events[-1].code == "AE_TD_TRANS_DEPART" and line.events[-1].time == _ms(1795856700000)
-    assert line.sku_ids == ("90000000000000005",)  # two package entries of the same sku
+    (line,) = parse_tracking(_load("tracking_8000000000000001.json"))
+    assert line.mail_no == "RC000000002EE" and line.carrier_hint is None
+    assert line.events[-1].code == "AE_TD_TRANS_DEPART"
+    assert line.events[-1].time == datetime(2026, 11, 28, 11, 5, tzinfo=UTC)
+    assert line.events[0].code == "" and line.events[0].text == "Your package is being prepared"
+    assert line.sku_ids == ("12000000000000001",)
 
 
 def test_parse_tracking_ukrainian_texts() -> None:
@@ -76,9 +74,17 @@ def test_parse_tracking_ukrainian_texts() -> None:
     assert line.events[-1].text == "Виїхало з транзитної країни/регіону"
 
 
+def test_consolidated_parcel_lists_each_orders_items() -> None:
+    (a,) = parse_tracking(_load("tracking_8000000000000002.json"))
+    (b,) = parse_tracking(_load("tracking_8000000000000003.json"))
+    assert a.mail_no == b.mail_no == "RK000000001LV" and a.carrier_hint == "Ukrposhta"
+    assert (a.sku_ids, b.sku_ids) == (("12000000000000002",), ("12000000000000003",))
+
+
 def test_parse_tracking_empty() -> None:
     assert parse_tracking({"module": {"trackingDetailLineList": []}}) == ()
     assert parse_tracking({}) == ()
+    assert parse_tracking(_load("tracking_8000000000000005.json")) == ()
 
 
 @pytest.mark.parametrize(

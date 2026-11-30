@@ -7,7 +7,7 @@
 Security:
 - cookies are read from a file (the value of the `cookie` header from DevTools) and NEVER printed or saved;
 - requests go only to https://acs.aliexpress.com;
-- every saved response goes through tools/redact.py first: ids, tracking numbers, image URLs, titles,
+- responses are saved only to the git-ignored tests/fixtures/private/ (never committed), after tools/redact.py: ids, tracking numbers, image URLs, titles,
   store names and personal fields are replaced; the output shows only file names and facts.
 
 Run it in your own terminal:
@@ -28,7 +28,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from redact import Redactor  # noqa: E402
 
-OUT = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "aliexpress"
+OUT = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "private" / "aliexpress"  # git-ignored
 BASE = "https://acs.aliexpress.com/h5/{api}/1.0/"
 LIST_API, LIST_KEY = "mtop.aliexpress.trade.buyer.order.list", "24815441"
 TRACK_API, TRACK_KEY = "mtop.ae.ld.querydetail", "12574478"

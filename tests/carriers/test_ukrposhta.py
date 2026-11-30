@@ -21,11 +21,9 @@ URL = "https://www.ukrposhta.ua/status-tracking/0.0.1/statuses"
 KYIV = ZoneInfo("Europe/Kyiv")
 
 
-def _event(
-    code: str, date: str, name: str = "Київ 1", country: str = "УКРАЇНА", text: str = "Подія"
-) -> dict[str, Any]:
+def _event(code: str, date: str, name: str = "Київ 1", country: str = "УКРАЇНА", text: str = "Подія") -> dict[str, Any]:
     return {
-        "barcode": "RC900000001EE",
+        "barcode": "RC000000002EE",
         "step": 1,
         "date": date,
         "index": "00000",
@@ -41,7 +39,7 @@ def _event(
     }
 
 
-async def _track(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, events: Any, number: str = "RC900000001EE"):
+async def _track(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, events: Any, number: str = "RC000000002EE"):
     aioclient_mock.get(URL, json=events)
     result = await UkrposhtaTracker(async_get_clientsession(hass)).track(number)
     method, url, _, headers = aioclient_mock.mock_calls[-1]
@@ -53,7 +51,7 @@ async def _track(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, event
 async def test_ukrposhta_in_transit(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     result = await _track(hass, aioclient_mock, load_json("ukrposhta_1.json"))
     assert result is not None
-    assert result.carrier is Carrier.UKRPOSHTA and result.carrier_ref == "RC900000001EE"
+    assert result.carrier is Carrier.UKRPOSHTA and result.carrier_ref == "RC000000002EE"
     assert result.status is ParcelStatus.IN_TRANSIT
     assert [e.code for e in result.events] == ["17100", "27200", "77600"]
     assert result.events[0].time == datetime(2026, 11, 28, 10, 19, tzinfo=KYIV)
@@ -120,4 +118,4 @@ async def test_ukrposhta_empty_list_is_not_found(hass: HomeAssistant, aioclient_
 async def test_server_error_raises(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, kwargs: dict) -> None:
     aioclient_mock.get(URL, **kwargs)
     with pytest.raises(CarrierError):
-        await UkrposhtaTracker(async_get_clientsession(hass)).track("RC900000001EE")
+        await UkrposhtaTracker(async_get_clientsession(hass)).track("RC000000002EE")

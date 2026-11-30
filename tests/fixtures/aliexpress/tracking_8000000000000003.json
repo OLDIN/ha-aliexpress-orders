@@ -1,0 +1,76 @@
+{
+ "module": {
+  "isTrackingV2": true,
+  "trackingDetailLineList": [
+   {
+    "mailNo": "RK000000001LV",
+    "originMailNo": "AP00000000000002",
+    "logisticsCarrierName": "AliExpress Selection Standard",
+    "detailList": [
+     {
+      "time": 1794418320000,
+      "trackingName": "Delivered",
+      "trackingDetailDesc": "Package delivered.",
+      "trackingPrimaryCode": "AE_GTMS_SIGNED",
+      "trackingSecondCode": "AE_GTMS_SIGNED"
+     },
+     {
+      "time": 1794331920000,
+      "trackingName": "Ready for pickup",
+      "trackingDetailDesc": "Package arrived at pick-up point",
+      "trackingPrimaryCode": "AE_GTMS_STA_SIGNED",
+      "trackingSecondCode": "AE_GTMS_STA_SIGNED"
+     },
+     {
+      "time": 1794159120000,
+      "trackingName": "Domestic transit",
+      "trackingDetailDesc": "Package arrived at carrier facility",
+      "trackingPrimaryCode": "AE_GTMS_SC_ARRIVE",
+      "trackingSecondCode": "AE_GTMS_SC_ARRIVE"
+     },
+     {
+      "time": 1793986320000,
+      "trackingName": "Leaving customs",
+      "trackingDetailDesc": "Your package will soon be handed over to the domestic courier company.",
+      "trackingPrimaryCode": "AE_CC_HO_OUT_SUCCESS",
+      "trackingSecondCode": "AE_CC_HO_OUT_SUCCESS"
+     },
+     {
+      "time": 1793727120000,
+      "trackingName": "Flight departed",
+      "trackingDetailDesc": "Package leaving origin country/region.",
+      "trackingPrimaryCode": "AE_LH_DEPART",
+      "trackingSecondCode": "AE_LH_DEPART"
+     },
+     {
+      "time": 1793554320000,
+      "trackingName": "Preparing to ship",
+      "trackingDetailDesc": "Package left warehouse.",
+      "trackingPrimaryCode": "AE_GWMS_OUTBOUND",
+      "trackingSecondCode": "AE_GWMS_OUTBOUND"
+     }
+    ],
+    "etaInfo": {
+     "beginEtaTime": 1794418320000,
+     "endEtaTime": 1794418320000,
+     "etaTimeText": "Dec. 12",
+     "etaSceneCode": "ETA"
+    },
+    "packageItemList": [
+     {
+      "count": 1,
+      "itemId": 1005000000000003,
+      "itemPic": "https://example.invalid/img/3.jpg",
+      "itemTitle": "Чохол",
+      "skuDesc": "Color:Black",
+      "skuId": "12000000000000003"
+     }
+    ],
+    "logisticsCpInfo": {
+     "cpName": "Ukrposhta",
+     "cpContactPhoneList": "REDACTED"
+    }
+   }
+  ]
+ }
+}

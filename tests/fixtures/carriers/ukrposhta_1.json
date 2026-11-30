@@ -1,0 +1,47 @@
+[
+ {
+  "barcode": "RC000000002EE",
+  "step": 1,
+  "date": "2026-11-28T10:19:00",
+  "index": "01001",
+  "name": " ",
+  "event": "17100",
+  "eventName": "Відправлення прийняте ",
+  "country": "ЕСТОНІЯ",
+  "eventReason": null,
+  "eventReason_id": 99,
+  "mailType": 16,
+  "indexOrder": 1,
+  "value": null
+ },
+ {
+  "barcode": "RC000000002EE",
+  "step": 2,
+  "date": "2026-11-28T10:25:00",
+  "index": "01001",
+  "name": "ТЕРМІНАЛ",
+  "event": "27200",
+  "eventName": "Прибуло до міжнародного терміналу країни відправки",
+  "country": "ЕСТОНІЯ",
+  "eventReason": null,
+  "eventReason_id": 99,
+  "mailType": 16,
+  "indexOrder": 1,
+  "value": null
+ },
+ {
+  "barcode": "RC000000002EE",
+  "step": 3,
+  "date": "2026-11-28T11:05:00",
+  "index": "01001",
+  "name": "ТЕРМІНАЛ",
+  "event": "77600",
+  "eventName": "Оброблено на міжнародному терміналі країни відправки",
+  "country": "ЕСТОНІЯ",
+  "eventReason": null,
+  "eventReason_id": 99,
+  "mailType": 16,
+  "indexOrder": 1,
+  "value": null
+ }
+]

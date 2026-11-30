@@ -16,7 +16,7 @@ from custom_components.aliexpress_orders.models import Carrier, ParcelStatus
 
 from .helpers import load_json
 
-NUMBER = "AENM9000000004"
+NUMBER = "AENM0000000003"
 URL = f"https://api.novaposhta.ua/site/v.1.0/shipments/tracking/{NUMBER}"
 
 

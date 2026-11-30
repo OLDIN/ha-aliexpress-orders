@@ -1,0 +1,125 @@
+{
+ "container": {},
+ "data": {
+  "pc_om_list_order_8000000000000005": {
+   "tag": "pc_om_list_order",
+   "type": "pc_om_list_order",
+   "fields": {
+    "orderId": "8000000000000005",
+    "statusText": "Awaiting shipment",
+    "statusTitle": "Status",
+    "orderDateText": "Nov 20, 2026",
+    "storeName": "Filter Store",
+    "totalPriceText": "US $10.00",
+    "orderLines": [
+     {
+      "orderLineId": "8000000000000105",
+      "productId": "1005000000000005",
+      "skuId": "12000000000000005",
+      "itemTitle": "Фільтр",
+      "itemImgUrl": "https://example.invalid/img/5.jpg",
+      "quantity": 1,
+      "skuAttrs": [
+       {
+        "id": 14,
+        "name": "Color",
+        "text": "Grey",
+        "vid": 193
+       }
+      ],
+      "itemPriceText": "US $5.00"
+     }
+    ],
+    "utParams": {
+     "args": {
+      "orderId": "8000000000000005",
+      "orderStatus": 7
+     }
+    }
+   }
+  },
+  "pc_om_list_order_8000000000000006": {
+   "tag": "pc_om_list_order",
+   "type": "pc_om_list_order",
+   "fields": {
+    "orderId": "8000000000000006",
+    "statusText": "Completed",
+    "statusTitle": "Status",
+    "orderDateText": "Nov 20, 2026",
+    "storeName": "Tool Store",
+    "totalPriceText": "US $10.00",
+    "orderLines": [
+     {
+      "orderLineId": "8000000000000106",
+      "productId": "1005000000000006",
+      "skuId": "12000000000000006",
+      "itemTitle": "Шуруповерт",
+      "itemImgUrl": "https://example.invalid/img/6.jpg",
+      "quantity": 1,
+      "skuAttrs": [
+       {
+        "id": 14,
+        "name": "Color",
+        "text": "Yellow",
+        "vid": 193
+       }
+      ],
+      "itemPriceText": "US $5.00"
+     }
+    ],
+    "utParams": {
+     "args": {
+      "orderId": "8000000000000006",
+      "orderStatus": 9
+     }
+    }
+   }
+  },
+  "pc_om_list_body_100001": {
+   "tag": "pc_om_list_body",
+   "fields": {
+    "hasMore": false,
+    "pageIndex": 2,
+    "pageSize": 10
+   }
+  },
+  "pc_om_list_header_action_100002": {
+   "tag": "pc_om_list_header_action",
+   "fields": {}
+  }
+ },
+ "endpoint": {
+  "mode": "pc",
+  "protocolVersion": "4.0"
+ },
+ "global": {},
+ "hierarchy": {
+  "root": "pc_om_list_page_100000",
+  "structure": {
+   "pc_om_list_page_100000": [
+    "pc_om_list_order_8000000000000005",
+    "pc_om_list_order_8000000000000006",
+    "pc_om_list_body_100001",
+    "pc_om_list_header_action_100002"
+   ]
+  }
+ },
+ "linkage": {
+  "common": {
+   "compress": true,
+   "queryParams": "REDACTED_BLOB",
+   "submitParams": "REDACTED_BLOB",
+   "validateParams": "REDACTED_BLOB"
+  },
+  "signature": "REDACTED_BLOB",
+  "request": [
+   "pc_om_list_header_action_100002",
+   "pc_om_list_body_100001"
+  ],
+  "input": [
+   "pc_om_list_header_action_100002",
+   "pc_om_list_body_100001"
+  ]
+ },
+ "reload": false
+}

@@ -14,16 +14,18 @@ from .aliexpress.mtop import MtopClient, parse_cookie_header
 from .carriers import build_trackers
 from .const import CONF_COOKIE, DOMAIN
 from .coordinator import ParcelsCoordinator
+from .services import async_register_services
 from .store import ParcelStore
 
 type AliExpressOrdersConfigEntry = ConfigEntry[ParcelsCoordinator]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS: list[Platform] = []
+PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Things shared by all accounts (WebSocket API, card, services) are registered here."""
+    async_register_services(hass)
     return True
 
 

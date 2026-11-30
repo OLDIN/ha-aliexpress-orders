@@ -97,6 +97,7 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
         self._store = store
         self.state = StoredState()
         self.ali_state: Literal["ok", "auth_failed", "captcha"] = "ok"
+        self._forced = False
         self.data = self.state.parcels
 
     async def async_load(self) -> None:
@@ -113,13 +114,17 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
         self.hass.config_entries.async_update_entry(self.config_entry, data=data)
 
     async def async_force_refresh(self) -> None:
-        """Filled in by the refresh service (Task 12)."""
-        raise NotImplementedError
+        """An update now: carriers always, AliExpress unless it was forced less than 10 minutes ago."""
+        self._forced = True
+        try:
+            await self.async_refresh()
+        finally:
+            self._forced = False
 
     async def _async_update_data(self) -> dict[str, Parcel]:
         now = dt_util.utcnow()
         announce = self.state.initialized  # the first sync is silent
-        changes = await self.async_sync_aliexpress(now)
+        changes = await self.async_sync_aliexpress(now, forced=self._forced)
         changes += await self.async_poll_carriers(now)
         purge(self.state.parcels, now)
         if announce:

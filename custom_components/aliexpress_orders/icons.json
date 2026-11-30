@@ -1,0 +1,13 @@
+{
+  "entity": {
+    "sensor": {
+      "in_transit": {"default": "mdi:truck-delivery-outline"},
+      "awaiting_pickup": {"default": "mdi:package-variant-closed-check"},
+      "awaiting_shipment": {"default": "mdi:package-variant"},
+      "last_sync": {"default": "mdi:sync"}
+    }
+  },
+  "services": {
+    "refresh": {"service": "mdi:refresh"}
+  }
+}

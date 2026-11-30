@@ -33,5 +33,27 @@
       "title": "AliExpress asks for a captcha",
       "description": "AliExpress answered with its anti-bot check. Requests to AliExpress pause for 6 hours; carriers keep being tracked. Open aliexpress.com in the browser you copied the cookies from and solve the check if it shows up."
     }
+  },
+  "entity": {
+    "sensor": {
+      "in_transit": {
+        "name": "In transit"
+      },
+      "awaiting_pickup": {
+        "name": "Awaiting pickup"
+      },
+      "awaiting_shipment": {
+        "name": "Awaiting shipment"
+      },
+      "last_sync": {
+        "name": "Last sync"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh parcels",
+      "description": "Poll the carriers now, and AliExpress too unless it was asked less than 10 minutes ago."
+    }
   }
 }

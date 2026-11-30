@@ -574,9 +574,9 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 - Create: `docs/card-design.md` (the chosen variant, with a screenshot or description)
 - Modify: the spec's «Картка «Посилки»» section: link to `docs/card-design.md`
 
-- [ ] **Step 1: Ask the owner, in a message of its own, whether to open a browser tab with mockups.** This is the brainstorming visual companion: read `visual-companion.md` from the brainstorming skill before starting it.
-- [ ] **Step 2: Show 2–3 variants built from the sections in the spec** (waiting at pickup → in transit → awaiting shipment → received, collapsed). Each variant renders the same invented data: fake numbers and the titles «Паяльник T12», «Кабель USB-C», «Лампа». Variants differ in row density, how photos are shown and how the route is expanded.
-- [ ] **Step 3: Write down the owner's choice and any changes in `docs/card-design.md`,** including mobile width behaviour. Commit: `git commit -m "docs: chosen card design"`
+- [x] **Step 1: Ask the owner, in a message of its own, whether to open a browser tab with mockups.** This is the brainstorming visual companion: read `visual-companion.md` from the brainstorming skill before starting it.
+- [x] **Step 2: Show 2–3 variants built from the sections in the spec** (waiting at pickup → in transit → awaiting shipment → received, collapsed). Each variant renders the same invented data: fake numbers and the titles «Паяльник T12», «Кабель USB-C», «Лампа». Variants differ in row density, how photos are shown and how the route is expanded.
+- [x] **Step 3: Write down the owner's choice and any changes in `docs/card-design.md`,** including mobile width behaviour. Commit: `git commit -m "docs: chosen card design"`
 
 ### Task 16: Card implementation
 
@@ -588,7 +588,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 - Consumes: the `aliexpress_orders/subscribe` payload (Task 14) and `docs/card-design.md` (Task 15).
 - Produces: `custom:aliexpress-orders-card` with config `{title?: string}` (default «Посилки» / "Parcels") and the strings `uk` and `en`, chosen by `hass.locale.language`.
 
-- [ ] **Step 1: Write failing tests.** Reuse the `fakeHass` with `subscribeMessage` from notify-subscriptions; data is invented.
+- [x] **Step 1: Write failing tests.** Reuse the `fakeHass` with `subscribeMessage` from notify-subscriptions; data is invented.
   - `renders sections in order with counts`: at pickup, in transit (problem rows marked with class `problem`), awaiting shipment, received (collapsed until tapped).
   - `eta only when present`: a row without `eta` contains no date text.
   - `expands the merged route`: history newest first, each item labelled with its source («AliExpress», «Укрпошта», «Нова пошта», «Meest»).
@@ -597,10 +597,10 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `english`: with `language: 'en'`, the headings are in English.
   - `unsubscribes on disconnect`.
   - snapshots `list.png`, `expanded.png` and `mobile.png` (width 375).
-- [ ] **Step 2: Run:** `npm test`. Expected: FAIL.
-- [ ] **Step 3: Implement the card as `docs/card-design.md` describes.** It is a vanilla `HTMLElement` with shadow DOM and HA theme variables, like notify-subscriptions.
-- [ ] **Step 4: Run** `npm test` (new snapshots are written; look at them), then `scripts/check.sh`. Expected: all pass.
-- [ ] **Step 5: Commit.** `git commit -m "feat: Parcels dashboard card"`
+- [x] **Step 2: Run:** `npm test`. Expected: FAIL.
+- [x] **Step 3: Implement the card as `docs/card-design.md` describes.** It is a vanilla `HTMLElement` with shadow DOM and HA theme variables, like notify-subscriptions.
+- [x] **Step 4: Run** `npm test` (new snapshots are written; look at them), then `scripts/check.sh`. Expected: all pass.
+- [x] **Step 5: Commit.** `git commit -m "feat: Parcels dashboard card"`
 
 ### Task 17: Docs, release and live check
 
@@ -608,7 +608,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 - Create: `README.md` (English, like the other repos: what it does, install via HACS custom repository, setup with the cookie, card YAML, events, sensors, the topic `parcels`, privacy notes, development), `RELEASE_NOTES_0.1.0.md`
 - Modify: vault note `ha-parcels.md` (tick the TODOs this release proves)
 
-- [ ] **Step 1: Write the README and release notes.** Run `scripts/check.sh` and `python3 tools/hygiene_check.py $(git ls-files)`. Expected: clean.
+- [x] **Step 1: Write the README and release notes.** Run `scripts/check.sh` and `python3 tools/hygiene_check.py $(git ls-files)`. Expected: clean.
 - [ ] **Step 2: Release.** Open a PR and get CI green. After the owner says yes, merge; tag `v0.1.0` via `scripts/bump_version.py` and the Release workflow.
 - [ ] **Step 3: Owner installs.** HACS → Custom repositories → `https://github.com/OLDIN/ha-aliexpress-orders`, install, restart. Add the integration and paste the cookie in the HA UI (the owner does this; Claude never sees the cookie). Put the card on a «Посилки» view. The owner subscribes to the topic «Посилки» in their notify-subscriptions card (All mine or picked devices); nobody else is subscribed.
 - [ ] **Step 4: Live check with the owner.** Claude checks through the HA API, using entity states and the WS payload shape, never the entry data.

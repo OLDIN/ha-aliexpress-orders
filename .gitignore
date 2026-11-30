@@ -1,0 +1,5 @@
+# секрети й особисті дані — ніколи в git
+*cookies*
+*.har
+captures/
+__pycache__/

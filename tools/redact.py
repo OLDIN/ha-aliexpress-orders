@@ -29,6 +29,7 @@ _IN_TEXT = re.compile(
     r"|(?P<run>\d{6,})"  # anything else long enough to identify someone
 )
 _IMAGE_URL = re.compile(r"alicdn\.com")
+_KEY_DIGITS = re.compile(r"\d{6,}")
 
 
 class Redactor:
@@ -41,7 +42,7 @@ class Redactor:
 
     def redact(self, node: Any, key: str | None = None) -> Any:
         if isinstance(node, dict):
-            return {k: self._field(k, v) for k, v in node.items()}
+            return {self._key(k): self._field(k, v) for k, v in node.items()}
         if isinstance(node, list):
             return [self.redact(item, key) for item in node]
         if isinstance(node, str):
@@ -61,6 +62,10 @@ class Redactor:
         if isinstance(value, str) and _IMAGE_URL.search(value):
             return self._label("img", value, "https://example.invalid/img/{}.jpg")
         return self.redact(value, key)
+
+    def _key(self, key: str) -> str:
+        """Ids inside key names (`pc_om_list_order_<orderId>`) get the same fakes as the values, never zeros."""
+        return _KEY_DIGITS.sub(lambda m: self._fake_digits(m[0]), key)
 
     def _text(self, text: str) -> str:
         return _IN_TEXT.sub(self._replace_in_text, text)

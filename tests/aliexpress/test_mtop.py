@@ -183,3 +183,12 @@ async def test_network_error_is_api_error(hass: HomeAssistant, aioclient_mock: A
     client = MtopClient(async_get_clientsession(hass), dict(JAR))
     with pytest.raises(AliApiError):
         await client.call(API, {}, app_key="24815441", referer="r")
+
+
+async def test_extra_params_go_to_the_query(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    _queue(aioclient_mock, "post", _ok())
+    client = MtopClient(async_get_clientsession(hass), dict(JAR))
+    extra = {"post": "1", "isSec": "1", "needLogin": "true", "ecode": "1"}
+    await client.call(API, {"params": "{}"}, app_key="24815441", referer="r", method="POST", extra_params=extra)
+    query = aioclient_mock.mock_calls[0][1].query
+    assert {k: query[k] for k in extra} == extra

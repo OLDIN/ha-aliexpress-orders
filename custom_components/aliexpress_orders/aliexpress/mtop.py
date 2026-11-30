@@ -96,22 +96,23 @@ class MtopClient:
         app_key: str,
         referer: str,
         method: Literal["GET", "POST"] = "GET",
+        extra_params: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        """Call `api` and return the response's `data` object."""
+        """Call `api` and return the response's `data` object (`extra_params` go to the query string)."""
         before = dict(self._jar)
         try:
-            return await self._call_with_token_retry(api, data, app_key, referer, method)
+            return await self._call_with_token_retry(api, data, app_key, referer, method, extra_params or {})
         finally:
             if self._jar != before and self._on_cookies is not None:
                 self._on_cookies(dict(self._jar))
 
     async def _call_with_token_retry(
-        self, api: str, data: dict[str, Any], app_key: str, referer: str, method: str
+        self, api: str, data: dict[str, Any], app_key: str, referer: str, method: str, extra: dict[str, str]
     ) -> dict[str, Any]:
         payload = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
         ret = ""
         for _ in range(2):  # the second time with the token the server has just set
-            body = await self._request(api, payload, app_key, referer, method)
+            body = await self._request(api, payload, app_key, referer, method, extra)
             ret = " ".join(body.get("ret") or [])
             if any(marker in ret for marker in _TOKEN_RETRY):
                 continue
@@ -121,7 +122,9 @@ class MtopClient:
             raise _classify(ret)
         raise AliApiError(f"token was not accepted: {_code(ret)}")
 
-    async def _request(self, api: str, payload: str, app_key: str, referer: str, method: str) -> dict[str, Any]:
+    async def _request(
+        self, api: str, payload: str, app_key: str, referer: str, method: str, extra: dict[str, str]
+    ) -> dict[str, Any]:
         token = self._jar.get(_TOKEN_COOKIE, "").split("_")[0]
         t = str(int(time.time() * 1000))
         params = {
@@ -134,6 +137,7 @@ class MtopClient:
             "timeout": "15000",
             "type": "originaljson",
             "dataType": "json",
+            **extra,
         }
         headers = {
             "User-Agent": USER_AGENT,

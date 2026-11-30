@@ -64,3 +64,20 @@ def test_numbers_inside_free_text() -> None:
 def test_times_and_small_numbers_untouched() -> None:
     data = {"time": "1764000000000", "date": "2026-11-03T10:39:00", "quantity": 2, "event": "77600", "t": 1764000000000}
     assert Redactor().redact(data) == data
+
+
+def test_keys_with_ids_are_redacted_and_stay_distinct() -> None:
+    r = Redactor()
+    out = r.redact(
+        {
+            "pc_om_list_order_3051234567891234": {"fields": {"orderId": "3051234567891234"}},
+            "pc_om_list_order_3051234567895678": {"fields": {"orderId": "3051234567895678"}},
+            "pc_om_list_body_1234567": {"tag": "pc_om_list_body"},
+            "pc_om_list_header_7654321": {},
+        }
+    )
+    keys = list(out)
+    assert len(keys) == 4 and len(set(keys)) == 4
+    first = out[keys[0]]["fields"]["orderId"]
+    assert keys[0] == f"pc_om_list_order_{first}"
+    assert "3051234567891234" not in str(out) and "1234567" not in str(keys)

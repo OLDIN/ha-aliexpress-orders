@@ -9,3 +9,6 @@ these projects by ha-parcel-integrations, MIT License:
 - ha-meest      https://github.com/ha-parcel-integrations/ha-meest
 
 Each adapted module names its source in its header comment.
+
+The AliExpress order-list paging request follows TiberioG/AliExpress-Order-Export
+(https://github.com/TiberioG/AliExpress-Order-Export, MIT License).

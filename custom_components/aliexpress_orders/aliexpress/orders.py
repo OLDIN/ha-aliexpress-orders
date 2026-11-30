@@ -5,6 +5,7 @@ Shapes and facts are recorded in tests/fixtures/aliexpress/README.md.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -12,6 +13,9 @@ from typing import Any
 
 _ORDER_PREFIX = "pc_om_list_order_"
 _BODY_TAG = "pc_om_list_body"
+_HEADER_ACTION_TAG = "pc_om_list_header_action"
+# Query parameters of the «more orders» request, as the orders page sends them
+NEXT_PAGE_PARAMS = {"post": "1", "isSec": "1", "needLogin": "true", "ecode": "1"}
 
 
 class OrderState(StrEnum):
@@ -169,3 +173,30 @@ def _from_ms(value: Any) -> datetime:
 
 def _str_or_none(value: Any) -> str | None:
     return str(value) if value not in (None, "") else None
+
+
+def next_page_request(data: dict[str, Any], page_index: int, region: str, lang: str) -> dict[str, Any] | None:
+    """The data of the POST that loads page `page_index`, built from the previous page (docs/aliexpress-api.md)."""
+    blocks = data.get("data") or {}
+    body = _block_name(blocks, _BODY_TAG)
+    header = _block_name(blocks, _HEADER_ACTION_TAG)
+    if body is None or header is None:
+        return None
+    request_blocks = {body: json.loads(_compact(blocks[body])), header: json.loads(_compact(blocks[header]))}
+    request_blocks[body].setdefault("fields", {})["pageIndex"] = page_index
+    params = {
+        "data": _compact(request_blocks),
+        "linkage": _compact(data.get("linkage")),
+        "hierarchy": _compact(data.get("hierarchy")),
+        "endpoint": _compact(data.get("endpoint")),
+        "operator": body,
+    }
+    return {"params": _compact(params), "shipToCountry": region, "_lang": lang}
+
+
+def _block_name(blocks: dict[str, Any], tag: str) -> str | None:
+    return next((name for name, block in blocks.items() if isinstance(block, dict) and block.get("tag") == tag), None)
+
+
+def _compact(value: Any) -> str:
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False)

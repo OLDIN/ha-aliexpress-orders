@@ -82,7 +82,7 @@ class MtopClient:
     ) -> None:
         self._session = session
         self._jar = dict(cookies)
-        self._on_cookies = on_cookies
+        self.on_cookies = on_cookies  # set after construction when the owner is created later
 
     @property
     def cookies(self) -> dict[str, str]:
@@ -103,8 +103,8 @@ class MtopClient:
         try:
             return await self._call_with_token_retry(api, data, app_key, referer, method, extra_params or {})
         finally:
-            if self._jar != before and self._on_cookies is not None:
-                self._on_cookies(dict(self._jar))
+            if self._jar != before and self.on_cookies is not None:
+                self.on_cookies(dict(self._jar))
 
     async def _call_with_token_retry(
         self, api: str, data: dict[str, Any], app_key: str, referer: str, method: str, extra: dict[str, str]

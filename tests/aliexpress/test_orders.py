@@ -101,3 +101,25 @@ def test_parse_tracking_empty() -> None:
 )
 def test_order_state(raw: str, text: str, state: OrderState) -> None:
     assert order_state(raw, text) is state
+
+
+def test_next_page_request() -> None:
+    from custom_components.aliexpress_orders.aliexpress.orders import NEXT_PAGE_PARAMS, next_page_request
+
+    first = _load("order_list_init.json")
+    request = next_page_request(first, 2, "UA", "en_US")
+    assert set(request) == {"params", "shipToCountry", "_lang"} and request["shipToCountry"] == "UA"
+    params = json.loads(request["params"])
+    assert params["operator"] == "pc_om_list_body_100001"
+    assert json.loads(params["linkage"]) == first["linkage"] and json.loads(params["endpoint"]) == first["endpoint"]
+    blocks = json.loads(params["data"])
+    assert set(blocks) == {"pc_om_list_body_100001", "pc_om_list_header_action_100002"}
+    assert blocks["pc_om_list_body_100001"]["fields"]["pageIndex"] == 2
+    assert first["data"]["pc_om_list_body_100001"]["fields"]["pageIndex"] == 1  # the first page is not changed
+    assert NEXT_PAGE_PARAMS == {"post": "1", "isSec": "1", "needLogin": "true", "ecode": "1"}
+
+
+def test_next_page_request_without_body_block() -> None:
+    from custom_components.aliexpress_orders.aliexpress.orders import next_page_request
+
+    assert next_page_request({"data": {}}, 2, "UA", "en_US") is None

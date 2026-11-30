@@ -1,5 +1,11 @@
 {
   "config": {
     "step": {}
+  },
+  "issues": {
+    "captcha": {
+      "title": "AliExpress asks for a captcha",
+      "description": "AliExpress answered with its anti-bot check. Requests to AliExpress pause for 6 hours; carriers keep being tracked. Open aliexpress.com in the browser you copied the cookies from and solve the check if it shows up."
+    }
   }
 }

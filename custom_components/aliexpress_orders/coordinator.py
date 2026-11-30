@@ -24,27 +24,33 @@ from .aliexpress.mtop import (
     parse_cookie_header,
 )
 from .aliexpress.orders import NEXT_PAGE_PARAMS, Order, OrderState, next_page_request, parse_order_page, parse_tracking
-from .carriers.base import CarrierTracker
+from .carriers.base import CarrierError, CarrierResult, CarrierTracker, guess_carriers
 from .const import (
     ALI_CALL_GAP,
     ALI_SYNC_INTERVAL,
     ALI_TRACKING_RECHECK,
     CAPTCHA_PAUSE,
+    CARRIER_CALL_GAP,
     DOMAIN,
+    EVENT_HANDED_OVER,
+    EVENT_STATUS_CHANGED,
     FORCED_SYNC_MIN,
     LIST_API,
     LIST_APP_KEY,
     LIST_LANG,
     LIST_REFERER,
     MAX_LIST_PAGES,
+    PROBE_INTERVAL,
+    QUIET_END,
+    QUIET_START,
     TRACK_API,
     TRACK_APP_KEY,
     TRACK_LANG,
     TRACK_REFERER,
     UPDATE_INTERVAL,
 )
-from .merge import ParcelChange, merge_ali, purge
-from .models import Carrier, Parcel
+from .merge import ParcelChange, merge_ali, merge_carrier, parcel_title, purge
+from .models import Carrier, Parcel, ParcelStatus
 from .store import ParcelStore, StoredState
 
 _LOGGER = logging.getLogger(__name__)
@@ -112,10 +118,81 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
 
     async def _async_update_data(self) -> dict[str, Parcel]:
         now = dt_util.utcnow()
-        await self.async_sync_aliexpress(now)
+        announce = self.state.initialized  # the first sync is silent
+        changes = await self.async_sync_aliexpress(now)
+        changes += await self.async_poll_carriers(now)
         purge(self.state.parcels, now)
+        if announce:
+            self._fire_events(changes)
         await self.async_save()
         return self.state.parcels
+
+    async def async_poll_carriers(self, now: datetime) -> list[ParcelChange]:
+        """Track parcels at their carrier, and look for the carrier of parcels nobody knows yet."""
+        if QUIET_START <= dt_util.as_local(now).time() < QUIET_END:
+            return []
+        changes: list[ParcelChange] = []
+        asked = False
+        for parcel in list(self.state.parcels.values()):
+            if parcel.mail_no is None or parcel.status is ParcelStatus.DELIVERED:
+                continue
+            if parcel.carrier in _LOCAL:
+                candidates: tuple[Carrier, ...] = (parcel.carrier,)
+            elif parcel.probe_now or parcel.last_probe is None or now - parcel.last_probe >= PROBE_INTERVAL:
+                candidates = _candidates(parcel)
+            else:
+                continue
+            found: CarrierResult | None = None
+            failed = False
+            for carrier in candidates:
+                tracker = self.trackers.get(carrier)
+                if tracker is None:
+                    continue
+                if asked:
+                    await _pause(CARRIER_CALL_GAP)
+                asked = True
+                try:
+                    found = await tracker.track(parcel.mail_no)
+                except CarrierError as err:
+                    _LOGGER.warning("%s", err)
+                    failed = True
+                    continue
+                if found is not None:
+                    break
+            if found is not None:
+                if change := merge_carrier(parcel, found, now):
+                    changes.append(change)
+            elif not failed and parcel.carrier not in _LOCAL:
+                parcel.last_probe, parcel.probe_now = now, False  # nobody knows it yet: ask again later
+        return changes
+
+    def _fire_events(self, changes: list[ParcelChange]) -> None:
+        for change in changes:
+            parcel = self.state.parcels.get(change.parcel_id)
+            if parcel is None:
+                continue
+            title = parcel_title(parcel)
+            if change.handed_over:
+                self.hass.bus.async_fire(
+                    EVENT_HANDED_OVER,
+                    {
+                        "parcel_id": parcel.id,
+                        "carrier": parcel.carrier.value,
+                        "carrier_ref": parcel.carrier_ref,
+                        "title": title,
+                    },
+                )
+            if change.old_status is not change.new_status:
+                self.hass.bus.async_fire(
+                    EVENT_STATUS_CHANGED,
+                    {
+                        "parcel_id": parcel.id,
+                        "old_status": change.old_status.value if change.old_status else None,
+                        "new_status": change.new_status.value,
+                        "carrier": parcel.carrier.value,
+                        "title": title,
+                    },
+                )
 
     async def async_sync_aliexpress(self, now: datetime, *, forced: bool = False) -> list[ParcelChange]:
         """Sync orders and tracking when due; AliExpress trouble never stops the rest of the update."""
@@ -248,3 +325,20 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
     def _captcha_issue(self) -> str:
         assert self.config_entry is not None
         return f"captcha_{self.config_entry.entry_id}"
+
+
+_HINTS = (
+    ("ukrposhta", Carrier.UKRPOSHTA),
+    ("укрпошт", Carrier.UKRPOSHTA),
+    ("nova", Carrier.NOVAPOSHTA),
+    ("нова", Carrier.NOVAPOSHTA),
+    ("meest", Carrier.MEEST),
+)
+
+
+def _candidates(parcel: Parcel) -> tuple[Carrier, ...]:
+    """The carrier AliExpress names first, then the order the number's format suggests."""
+    assert parcel.mail_no is not None
+    hint = (parcel.carrier_hint or "").lower()
+    named = [carrier for word, carrier in _HINTS if word in hint]
+    return tuple(dict.fromkeys([*named, *guess_carriers(parcel.mail_no)]))

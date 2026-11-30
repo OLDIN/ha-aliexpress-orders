@@ -6,8 +6,9 @@ import aiohttp
 
 from ..models import Carrier
 from .base import CarrierTracker
+from .novaposhta import NovaPoshtaTracker
 from .ukrposhta import UkrposhtaTracker
 
 
 def build_trackers(session: aiohttp.ClientSession) -> dict[Carrier, CarrierTracker]:
-    return {Carrier.UKRPOSHTA: UkrposhtaTracker(session)}
+    return {Carrier.UKRPOSHTA: UkrposhtaTracker(session), Carrier.NOVAPOSHTA: NovaPoshtaTracker(session)}

@@ -81,3 +81,41 @@ def test_keys_with_ids_are_redacted_and_stay_distinct() -> None:
     first = out[keys[0]]["fields"]["orderId"]
     assert keys[0] == f"pc_om_list_order_{first}"
     assert "3051234567891234" not in str(out) and "1234567" not in str(keys)
+
+
+def test_detail_urls_are_not_mistaken_for_times() -> None:
+    out = Redactor().redact(
+        {
+            "orderDetailUrl": "https://www.aliexpress.com/p/order/detail.html?orderId=3051234567891234",
+            "itemDetailUrl": "//www.aliexpress.com/item/1005001234567890.html",
+        }
+    )
+    assert "3051234567891234" not in str(out) and "1005001234567890" not in str(out)
+    assert out["orderDetailUrl"].startswith("https://example.invalid/url/")
+
+
+def test_time_keys_keep_their_values() -> None:
+    data = {
+        "beginEtaTime": "1793727132000",
+        "etaTimeStamp": "1794427517153",
+        "orderDateText": "Nov 20, 2026",
+        "timeText": "2026-11-20 10:00",
+        "scheduled_delivery_date": "2026-11-03T19:00:00Z",
+    }
+    assert Redactor().redact(data) == data
+
+
+def test_media_images_and_item_ids() -> None:
+    r = Redactor()
+    out = r.redact(
+        {
+            "itemPic": "https://ae-pic-a1.aliexpress-media.com/kf/S1.jpg_220x220.jpg",
+            "itemId": 1005001234567890,
+            "skuDesc": "Color:zigbee plug V2",
+            "skuAttrs": [{"id": 14, "name": "Color", "text": "MT760PRO Black"}],
+        }
+    )
+    assert out["itemPic"] == "https://example.invalid/img/1.jpg"
+    assert isinstance(out["itemId"], int) and out["itemId"] != 1005001234567890 and len(str(out["itemId"])) == 16
+    assert out["skuDesc"] == "Option 1"
+    assert out["skuAttrs"] == [{"id": 14, "name": "Color", "text": "Option 2"}]

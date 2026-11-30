@@ -16,9 +16,11 @@ REDACTED = "REDACTED"
 _PERSONAL_KEY = re.compile(
     r"address|phone|mobile|email|receiver|contact|zip|post_?code|buyer.*name|login|member|nick", re.IGNORECASE
 )
-_TIME_KEY = re.compile(r"time|date|eta|stamp", re.IGNORECASE)
-_ID_KEYS = frozenset({"orderId", "tradeOrderId", "orderLineId", "productId", "skuId"})
-_LABEL_KEYS = {"storeName": "Store", "itemTitle": "Item", "skuAttrs": "Option"}
+# Keys whose name ends in a time or date (beginEtaTime, orderDateText, timeText, scheduled_delivery_date);
+# "orderDetailUrl" must not match, so no bare "eta"
+_TIME_KEY = re.compile(r"(?:^|_|[a-z])(?:[Tt]ime|[Dd]ate|[Ss]tamp)(?:Str|Text|Stamp)?$")
+_ID_KEYS = frozenset({"orderId", "tradeOrderId", "orderLineId", "productId", "skuId", "itemId"})
+_LABEL_KEYS = {"storeName": "Store", "itemTitle": "Item", "skuAttrs": "Option", "skuDesc": "Option"}
 
 # One pass over the text, so fakes that were just inserted are never redacted again
 _IN_TEXT = re.compile(
@@ -28,7 +30,8 @@ _IN_TEXT = re.compile(
     r"|(?P<long>\d{12,})"  # order and other ids
     r"|(?P<run>\d{6,})"  # anything else long enough to identify someone
 )
-_IMAGE_URL = re.compile(r"alicdn\.com")
+_IMAGE_URL = re.compile(r"alicdn\.com|aliexpress-media\.com/kf/")
+_URL = re.compile(r"^(?:https?:)?//")
 _KEY_DIGITS = re.compile(r"\d{6,}")
 
 
@@ -59,8 +62,15 @@ class Redactor:
             return int(fake) if isinstance(value, int) else fake
         if key in _LABEL_KEYS and isinstance(value, str):
             return self._label(_LABEL_KEYS[key], value)
+        if key == "skuAttrs" and isinstance(value, list):  # [{"name": "Color", "text": <what was bought>}]
+            return [
+                {**attr, "text": self._label("Option", str(attr.get("text")))} if isinstance(attr, dict) else attr
+                for attr in value
+            ]
         if isinstance(value, str) and _IMAGE_URL.search(value):
             return self._label("img", value, "https://example.invalid/img/{}.jpg")
+        if isinstance(value, str) and _URL.match(value):  # links carry order, item and seller ids
+            return self._label("url", value, "https://example.invalid/url/{}")
         return self.redact(value, key)
 
     def _key(self, key: str) -> str:

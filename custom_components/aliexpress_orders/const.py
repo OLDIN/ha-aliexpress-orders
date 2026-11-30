@@ -16,3 +16,7 @@ USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
+
+# Parcels
+VISIBLE_DELIVERED = 14  # days a delivered parcel stays in the card
+PURGE_AFTER = 60  # days after delivery (or without any update) a parcel is forgotten

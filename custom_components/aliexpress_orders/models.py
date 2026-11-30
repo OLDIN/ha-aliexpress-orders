@@ -78,6 +78,7 @@ class Parcel:
     last_ali_tracking: datetime | None = None
     probe_now: bool = False
     notified: set[str] = field(default_factory=set)
+    carrier_hint: str | None = None  # the local carrier as AliExpress names it («Ukrposhta», «Nova»)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +106,7 @@ class Parcel:
             "last_ali_tracking": _iso(self.last_ali_tracking),
             "probe_now": self.probe_now,
             "notified": sorted(self.notified),
+            "carrier_hint": self.carrier_hint,
         }
 
     @classmethod
@@ -134,6 +136,7 @@ class Parcel:
             last_ali_tracking=_dt(data.get("last_ali_tracking")),
             probe_now=bool(data.get("probe_now", False)),
             notified=set(data.get("notified", [])),
+            carrier_hint=data.get("carrier_hint"),
         )
 
 

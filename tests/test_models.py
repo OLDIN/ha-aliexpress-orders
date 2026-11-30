@@ -33,6 +33,7 @@ def _parcel() -> Parcel:
         last_ali_tracking=created,
         probe_now=False,
         notified={"handed_over", "at_pickup_point"},
+        carrier_hint="Ukrposhta",
     )
 
 

@@ -45,24 +45,22 @@ async def validate_cookie(hass: HomeAssistant, raw: str) -> AccountInfo:
     jar = parse_cookie_header(raw)
     if not jar:
         raise InvalidCookie
+    # A session of its own without a cookie jar; HA cleans it up (closing it by hand is not allowed)
     session = async_create_clientsession(hass, cookie_jar=aiohttp.DummyCookieJar())
-    try:
-        client = MtopClient(session, jar)
-        data = await client.call(
-            LIST_API,
-            {
-                "statusTab": None,
-                "renderType": "init",
-                "clientPlatform": "pc",
-                "shipToCountry": cookie_field(jar, "aep_usuc_f", "region") or "UA",
-                "_lang": LIST_LANG,
-                "timeZone": gmt_offsets(dt_util.now())[0],
-            },
-            app_key=LIST_APP_KEY,
-            referer=LIST_REFERER,
-        )
-    finally:
-        await session.close()
+    client = MtopClient(session, jar)
+    data = await client.call(
+        LIST_API,
+        {
+            "statusTab": None,
+            "renderType": "init",
+            "clientPlatform": "pc",
+            "shipToCountry": cookie_field(jar, "aep_usuc_f", "region") or "UA",
+            "_lang": LIST_LANG,
+            "timeZone": gmt_offsets(dt_util.now())[0],
+        },
+        app_key=LIST_APP_KEY,
+        referer=LIST_REFERER,
+    )
     suffixes = {order.order_id[-4:] for order in parse_order_page(data).orders}
     unique_id = suffixes.pop() if len(suffixes) == 1 else None
     return AccountInfo(cookie=format_cookie_header(client.cookies), unique_id=unique_id)

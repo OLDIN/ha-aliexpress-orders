@@ -25,8 +25,6 @@ async def test_setup_and_unload(hass: HomeAssistant, caplog: pytest.LogCaptureFi
     assert isinstance(entry.runtime_data, ParcelsCoordinator)
     assert update.called  # the first refresh runs in the background
     assert entry.runtime_data.client.on_cookies == entry.runtime_data.save_cookies
-    session = entry.runtime_data.client._session
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
-    assert session.closed  # the account's own session goes away with it
     assert "secretvalue123" not in caplog.text

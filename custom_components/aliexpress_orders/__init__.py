@@ -36,10 +36,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AliExpressOrdersConfigEntry) -> bool:
-    # Each account gets its own session without a cookie jar: cookies are sent by hand, never shared
+    # Each account gets its own session without a cookie jar: cookies are sent by hand, never shared.
+    # Created during entry setup, HA detaches it by itself when the entry unloads (closing it by hand is not allowed).
     session = async_create_clientsession(hass, cookie_jar=aiohttp.DummyCookieJar())
     client = MtopClient(session, parse_cookie_header(entry.data[CONF_COOKIE]))
-    entry.async_on_unload(session.close)
     coordinator = ParcelsCoordinator(
         hass,
         entry,

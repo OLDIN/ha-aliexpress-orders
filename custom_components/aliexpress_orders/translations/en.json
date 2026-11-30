@@ -1,6 +1,32 @@
 {
   "config": {
-    "step": {}
+    "step": {
+      "user": {
+        "title": "AliExpress account",
+        "description": "Open aliexpress.com and log in. In the browser's developer tools open Network, pick any request to aliexpress.com and copy the whole value of the `cookie` request header. Paste it here. The cookies stay in Home Assistant only.",
+        "data": {
+          "cookie": "Cookie header"
+        }
+      },
+      "reauth_confirm": {
+        "title": "AliExpress session expired",
+        "description": "The AliExpress session has ended. Log in on aliexpress.com again and paste a fresh `cookie` request header.",
+        "data": {
+          "cookie": "Cookie header"
+        }
+      }
+    },
+    "error": {
+      "invalid_cookie": "This does not look like a cookie header.",
+      "invalid_auth": "AliExpress does not accept these cookies: log in again and copy them anew.",
+      "captcha": "AliExpress asks for a captcha. Open aliexpress.com in the browser, solve it, then try again.",
+      "cannot_connect": "Could not reach AliExpress.",
+      "wrong_account": "These cookies belong to another AliExpress account."
+    },
+    "abort": {
+      "already_configured": "This AliExpress account is already added.",
+      "reauth_successful": "The session is renewed."
+    }
   },
   "issues": {
     "captcha": {

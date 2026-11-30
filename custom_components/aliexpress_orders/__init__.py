@@ -2,15 +2,47 @@
 
 from __future__ import annotations
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
+
+from .aliexpress.mtop import MtopClient, parse_cookie_header
+from .carriers import build_trackers
+from .const import CONF_COOKIE, DOMAIN
+from .coordinator import ParcelsCoordinator
+from .store import ParcelStore
+
+type AliExpressOrdersConfigEntry = ConfigEntry[ParcelsCoordinator]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+PLATFORMS: list[Platform] = []
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up an AliExpress account (filled in by later tasks)."""
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Things shared by all accounts (WebSocket API, card, services) are registered here."""
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload an AliExpress account."""
+async def async_setup_entry(hass: HomeAssistant, entry: AliExpressOrdersConfigEntry) -> bool:
+    # Each account gets its own session without a cookie jar: cookies are sent by hand, never shared
+    session = async_create_clientsession(hass, cookie_jar=aiohttp.DummyCookieJar())
+    client = MtopClient(session, parse_cookie_header(entry.data[CONF_COOKIE]))
+    entry.async_on_unload(session.close)
+    coordinator = ParcelsCoordinator(
+        hass, entry, client, build_trackers(async_get_clientsession(hass)), ParcelStore(hass, entry.entry_id), None
+    )
+    client.on_cookies = coordinator.save_cookies
+    await coordinator.async_load()
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # The first sync makes a dozen spaced-out calls: run it in the background, stored parcels show meanwhile
+    entry.async_create_background_task(hass, coordinator.async_refresh(), f"{DOMAIN} first refresh")
     return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: AliExpressOrdersConfigEntry) -> bool:
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

@@ -8,7 +8,7 @@
   "codeowners": [
     "@OLDIN"
   ],
-  "config_flow": false,
+  "config_flow": true,
   "dependencies": [
     "http",
     "websocket_api"

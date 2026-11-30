@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import time, timedelta
 
 DOMAIN = "aliexpress_orders"
+CONF_COOKIE = "cookie"
 
 # AliExpress web API (mtop), as the orders and tracking pages call it
 MTOP_BASE = "https://acs.aliexpress.com/h5/{api}/1.0/"

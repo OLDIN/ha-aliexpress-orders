@@ -1,6 +1,32 @@
 {
   "config": {
-    "step": {}
+    "step": {
+      "user": {
+        "title": "Акаунт AliExpress",
+        "description": "Відкрий aliexpress.com і увійди. В інструментах розробника відкрий Network, вибери будь-який запит до aliexpress.com і скопіюй повністю значення заголовка запиту `cookie`. Встав його сюди. Cookies лишаються тільки в Home Assistant.",
+        "data": {
+          "cookie": "Заголовок cookie"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Сесія AliExpress закінчилась",
+        "description": "Сесія AliExpress завершилась. Увійди на aliexpress.com знову й встав свіжий заголовок запиту `cookie`.",
+        "data": {
+          "cookie": "Заголовок cookie"
+        }
+      }
+    },
+    "error": {
+      "invalid_cookie": "Це не схоже на заголовок cookie.",
+      "invalid_auth": "AliExpress не приймає ці cookies: увійди знову й скопіюй їх заново.",
+      "captcha": "AliExpress просить капчу. Відкрий aliexpress.com у браузері, пройди її й спробуй ще раз.",
+      "cannot_connect": "Не вдалося з'єднатися з AliExpress.",
+      "wrong_account": "Ці cookies від іншого акаунта AliExpress."
+    },
+    "abort": {
+      "already_configured": "Цей акаунт AliExpress уже додано.",
+      "reauth_successful": "Сесію оновлено."
+    }
   },
   "issues": {
     "captcha": {

@@ -51,6 +51,7 @@ from .const import (
 )
 from .merge import ParcelChange, merge_ali, merge_carrier, parcel_title, purge
 from .models import Carrier, Parcel, ParcelStatus
+from .notify import moments_for
 from .store import ParcelStore, StoredState
 
 _LOGGER = logging.getLogger(__name__)
@@ -129,6 +130,7 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
         purge(self.state.parcels, now)
         if announce:
             self._fire_events(changes)
+            await self._notify(changes)
         await self.async_save()
         return self.state.parcels
 
@@ -170,6 +172,14 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
             elif not failed and parcel.carrier not in _LOCAL:
                 parcel.last_probe, parcel.probe_now = now, False  # nobody knows it yet: ask again later
         return changes
+
+    async def _notify(self, changes: list[ParcelChange]) -> None:
+        if self.notifier is None:
+            return
+        for change in changes:
+            parcel = self.state.parcels.get(change.parcel_id)
+            for moment in moments_for(change) if parcel is not None else []:
+                await self.notifier.async_parcel_moment(parcel, moment)
 
     def _fire_events(self, changes: list[ParcelChange]) -> None:
         for change in changes:

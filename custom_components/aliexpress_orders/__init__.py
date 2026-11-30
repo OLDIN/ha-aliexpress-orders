@@ -14,6 +14,7 @@ from .aliexpress.mtop import MtopClient, parse_cookie_header
 from .carriers import build_trackers
 from .const import CONF_COOKIE, DOMAIN
 from .coordinator import ParcelsCoordinator
+from .notify import ParcelNotifier
 from .services import async_register_services
 from .store import ParcelStore
 
@@ -26,6 +27,7 @@ PLATFORMS: list[Platform] = [Platform.SENSOR]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Things shared by all accounts (WebSocket API, card, services) are registered here."""
     async_register_services(hass)
+    hass.data[DOMAIN] = ParcelNotifier(hass)
     return True
 
 
@@ -35,7 +37,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: AliExpressOrdersConfigEn
     client = MtopClient(session, parse_cookie_header(entry.data[CONF_COOKIE]))
     entry.async_on_unload(session.close)
     coordinator = ParcelsCoordinator(
-        hass, entry, client, build_trackers(async_get_clientsession(hass)), ParcelStore(hass, entry.entry_id), None
+        hass,
+        entry,
+        client,
+        build_trackers(async_get_clientsession(hass)),
+        ParcelStore(hass, entry.entry_id),
+        hass.data[DOMAIN],
     )
     client.on_cookies = coordinator.save_cookies
     await coordinator.async_load()

@@ -60,8 +60,8 @@
  "requirements": [], "version": "0.1.0"}
 ```
 
-- [ ] **Step 1: Move the folder, `git init -b main`, and copy the tooling.** Run `scripts/setup_dev_env.sh` and `npm ci` (the card tests are added in Task 16; vitest runs with `--passWithNoTests` until then).
-- [ ] **Step 2: Write the failing hygiene tests**
+- [x] **Step 1: Move the folder, `git init -b main`, and copy the tooling.** Run `scripts/setup_dev_env.sh` and `npm ci` (the card tests are added in Task 16; vitest runs with `--passWithNoTests` until then).
+- [x] **Step 2: Write the failing hygiene tests**
 
 ```python
 def test_flags_cookie_value(tmp_path):
@@ -88,11 +88,11 @@ def test_fake_examples_pass(tmp_path):
     assert check_files([f], set()) == []
 ```
 
-- [ ] **Step 3: Run:** `.venv-ha/bin/pytest tests/tools/test_hygiene.py -q`. Expected: FAIL (module missing).
-- [ ] **Step 4: Implement `check_files`.** A cookie value is one of the names `_m_h5_tk, _m_h5_tk_enc, cookie2, x5sec, xman_t, xman_f, xman_us_t, xman_us_f, aep_usuc_f, _tb_token_, sgcookie, intl_common_forever, havana_lgc2_<digits>, ali_apache_id, acs_usuc_t`, followed by `=` and at least 8 characters of `[A-Za-z0-9%_.|-]`. Denied values match as plain substrings.
-- [ ] **Step 5: Add the integration skeleton:** `__init__.py` with an empty `async_setup_entry` returning True, plus the manifest and `hacs.json` `{"name": "AliExpress Orders", "render_readme": true, "homeassistant": "2024.11.0"}`. `NOTICE` names ha-ukrposhta, ha-nova-post and ha-meest (MIT, ha-parcel-integrations). `tests/conftest.py` has the `auto_enable_custom_integrations` fixture.
-- [ ] **Step 6: Run:** `scripts/check.sh`. Expected: `✅ all local checks passed` (hassfest clean).
-- [ ] **Step 7: Owner writes the real numbers from the 2026-11-30 probe into `.hygiene-deny`.** Run `git status --ignored` and confirm `.hygiene-deny` is ignored.
+- [x] **Step 3: Run:** `.venv-ha/bin/pytest tests/tools/test_hygiene.py -q`. Expected: FAIL (module missing).
+- [x] **Step 4: Implement `check_files`.** A cookie value is one of the names `_m_h5_tk, _m_h5_tk_enc, cookie2, x5sec, xman_t, xman_f, xman_us_t, xman_us_f, aep_usuc_f, _tb_token_, sgcookie, intl_common_forever, havana_lgc2_<digits>, ali_apache_id, acs_usuc_t`, followed by `=` and at least 8 characters of `[A-Za-z0-9%_.|-]`. Denied values match as plain substrings.
+- [x] **Step 5: Add the integration skeleton:** `__init__.py` with an empty `async_setup_entry` returning True, plus the manifest and `hacs.json` `{"name": "AliExpress Orders", "render_readme": true, "homeassistant": "2024.11.0"}`. `NOTICE` names ha-ukrposhta, ha-nova-post and ha-meest (MIT, ha-parcel-integrations). `tests/conftest.py` has the `auto_enable_custom_integrations` fixture.
+- [x] **Step 6: Run:** `scripts/check.sh`. Expected: `✅ all local checks passed` (hassfest clean).
+- [x] **Step 7: Owner writes the real numbers from the 2026-11-30 probe into `.hygiene-deny`.** Run `git status --ignored` and confirm `.hygiene-deny` is ignored.
 - [ ] **Step 8: Commit, then (after the owner confirms right before this outward step) create the remote and push.** `gh repo create OLDIN/ha-aliexpress-orders --public --source . --push`; set the description and the topics `home-assistant`, `hacs`, `aliexpress`, `ukrposhta`, `nova-poshta` (HACS validation needs them). Check that CI is green.
 
 ```bash
@@ -121,7 +121,7 @@ Every later parser test uses the fixtures from this task.
   6. whether the last 4 digits of `orderId` match across all orders.
 
 - [ ] **Step 1: Owner saves a sanitized HAR.** Open the orders page, click "View more orders" once, then DevTools → Network → Export HAR (sanitized). Claude checks the HAR has no `cookie` / `set-cookie` headers (reuse the scratchpad `har_check.py` logic), then prints only the mtop request lines (api, method, data keys) for the page-2 call. Record the result as fact 1.
-- [ ] **Step 2: Write the failing redaction tests** (all inputs invented):
+- [x] **Step 2: Write the failing redaction tests** (all inputs invented):
 
 ```python
 def test_tracking_numbers_get_consistent_fakes_of_same_format():
@@ -163,8 +163,8 @@ def test_numbers_inside_free_text():
     assert r.redact("Parcel RK123456785LV arrived, code 1234567") == f"Parcel {fake} arrived, code 0000000"
 ```
 
-- [ ] **Step 3: Run the tests.** Expected: FAIL.
-- [ ] **Step 4: Implement `Redactor`.**
+- [x] **Step 3: Run the tests.** Expected: FAIL.
+- [x] **Step 4: Implement `Redactor`.**
   - Keys matching `(?i)address|phone|mobile|email|receiver|contact|zip|post_?code|buyer.*name|login|member|nick` → `"REDACTED"`.
   - `orderId`, `tradeOrderId`, `orderLineId`, `productId`, `skuId` and any digit string ≥ 12 → fake digits of the same length.
   - S10 (`[A-Z]{2}\d{9}[A-Z]{2}`), `AENM\d+`, `AP\d+`, `LP\d+`, `20\d{12}` → same-format fakes.
@@ -176,7 +176,7 @@ def test_numbers_inside_free_text():
   - It makes one extra `querydetail` call with `_lang=uk_UA`.
   - It writes redacted files only and prints just file names and facts 2–6, never cookies or raw values.
 - [ ] **Step 6: Owner runs it; Claude checks the output.** Claude greps the fixtures for names, street addresses and phone patterns, then runs `python3 tools/hygiene_check.py tests/fixtures/**/*`. Expected: no findings. Fill `tests/fixtures/aliexpress/README.md` with facts 1–6.
-- [ ] **Step 7: Write `tools/carrier_dump.py` and run it.** Fetch Ukrposhta for two S10 numbers and one unknown, and Nova Poshta (`Accept-Language: uk`) for one `AENM` number and one unknown. Real numbers come from `.hygiene-deny`, and the output goes through `Redactor`. The 404 bodies (`{"message":"Shipment not found"}`, `{"errors":{"errorMessage":"not_found"}}`) are saved as they are. Meest: copy one tracking XML fixture from ha-meest's tests with attribution in `tests/fixtures/carriers/README.md`, plus a hand-made empty `result_table` XML.
+- [x] **Step 7: Write `tools/carrier_dump.py` and run it.** Fetch Ukrposhta for two S10 numbers and one unknown, and Nova Poshta (`Accept-Language: uk`) for one `AENM` number and one unknown. Real numbers come from `.hygiene-deny`, and the output goes through `Redactor`. The 404 bodies (`{"message":"Shipment not found"}`, `{"errors":{"errorMessage":"not_found"}}`) are saved as they are. Meest: copy one tracking XML fixture from ha-meest's tests with attribution in `tests/fixtures/carriers/README.md`, plus a hand-made empty `result_table` XML.
 - [ ] **Step 8: Run `pytest -q` and `scripts/check.sh`, then commit.**
 
 ```bash
@@ -202,7 +202,7 @@ git add tools tests && git commit -m "test: add redaction tool and sanitized Ali
   - `TRACK_API = "mtop.ae.ld.querydetail"`, `TRACK_APP_KEY = "12574478"`, `TRACK_REFERER = "https://www.aliexpress.com/p/tracking/index.html"`;
   - `USER_AGENT` = the Chrome 131 macOS string from `tools/ali_probe.py`.
 
-- [ ] **Step 1: Write failing tests** (with `aioclient_mock`; cookie values in tests are invented).
+- [x] **Step 1: Write failing tests** (with `aioclient_mock`; cookie values in tests are invented).
 
 ```python
 def test_parse_cookie_header_shapes():
@@ -223,15 +223,15 @@ async def test_error_classes(aioclient_mock):
 async def test_post_sends_data_in_body(aioclient_mock): ...
 ```
 
-- [ ] **Step 2: Run:** `.venv-ha/bin/pytest tests/aliexpress/test_mtop.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run:** `.venv-ha/bin/pytest tests/aliexpress/test_mtop.py -q`. Expected: FAIL.
+- [x] **Step 3: Implement.**
   - Port `call` from `tools/ali_probe.py` to aiohttp. The request has `Cookie`, `User-Agent`, `Referer` and `Accept: application/json`.
   - Token is the part of `_m_h5_tk` before `_`; sign is `md5(f"{token}&{t}&{app_key}&{payload}")`; the payload is `json.dumps(data, separators=(",", ":"), ensure_ascii=False)`.
   - Read `resp.cookies` into the jar. Call `on_cookies` once per `call` if any value changed.
   - `parse_cookie_header` strips a `cookie:` prefix, surrounding quotes, newlines and empty parts.
   - POST puts `data=<payload>` as a form body and keeps the other params in the query string.
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: async mtop client for AliExpress"`
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: async mtop client for AliExpress"`
 
 ### Task 4: Models and AliExpress parsers
 
@@ -301,7 +301,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 - Produces, in `carriers/__init__.py`: `build_trackers(session: aiohttp.ClientSession) -> dict[Carrier, CarrierTracker]`. Task 7 adds Meest to it.
 - Produces, in `carriers/ukrposhta.py`: `UkrposhtaTracker(session)`, `STATUS_MAP: dict[str, ParcelStatus]`, `UP_URL = "https://www.ukrposhta.ua/status-tracking/0.0.1/statuses?barcode={number}&lang=uk"`, `UP_BEARER = "c3e02b53-3b1d-386e-b676-141ffa054c57"`.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_guess_carriers`:
     - `guess_carriers("RK000000001LV") == (UKRPOSHTA, NOVAPOSHTA, MEEST)`;
     - `guess_carriers("AENM0000000003") == (NOVAPOSHTA, UKRPOSHTA, MEEST)`;
@@ -309,10 +309,10 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `test_ukrposhta_in_transit` (fixture): `carrier_ref` == the number; events ascending; event times are naive `date` read as `Europe/Kyiv`; text = `eventName.strip()`; location = `name.strip()` when `country` is «УКРАЇНА», otherwise `country.strip().title()`.
   - `test_ukrposhta_redirect_31300_is_in_transit`; `test_ukrposhta_return_leg` (`31200` and later → `RETURNING`); `test_ukrposhta_unknown_code_keeps_previous` (falls back to the last mapped code, or `UNKNOWN` if none).
   - `test_ukrposhta_not_found` (404 fixture → `None`); `test_server_error_raises` (500 and timeout → `CarrierError`).
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Copy `_STATUS_MAP` and the return-leg rule from ha-ukrposhta `parcels.py` with an attribution comment, then change `"31300"` to `IN_TRANSIT`. Status comes from the last event by time.
-- [ ] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
-- [ ] **Step 5: Commit.** `git commit -m "feat: carrier tracker interface and Ukrposhta tracker"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.** Copy `_STATUS_MAP` and the return-leg rule from ha-ukrposhta `parcels.py` with an attribution comment, then change `"31300"` to `IN_TRANSIT`. Status comes from the last event by time.
+- [x] **Step 4: Run the tests.** Expected: PASS. Then run `scripts/check.sh push`.
+- [x] **Step 5: Commit.** `git commit -m "feat: carrier tracker interface and Ukrposhta tracker"`
 
 ### Task 6: Nova Poshta tracker
 
@@ -323,7 +323,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 **Interfaces:**
 - Produces: `NovaPoshtaTracker(session)`, `STATUS_MAP`, `NP_URL = "https://api.novaposhta.ua/site/v.1.0/shipments/tracking/{number}"`. Requests send the header `Accept-Language: uk`.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_novaposhta_at_locker` (fixture):
     - `carrier_ref` = top-level `number` (the TTN, fake `207…`);
     - events from `tracking[]`, ascending by `date` (ISO `Z` → aware UTC); event `text` = `event_name`, `code` = `code`;
@@ -333,10 +333,10 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
   - `test_novaposhta_flight_codes`: `"80"` and `"81"` map to `IN_TRANSIT`.
   - `test_novaposhta_not_found`: 404 → `None`.
   - `test_server_error_raises`.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Copy `_STATUS_MAP` from ha-nova-post `parcels.py` with attribution, add `"80"` and `"81"` → `IN_TRANSIT`, and register the tracker in `build_trackers`.
-- [ ] **Step 4: Run the tests.** Expected: PASS.
-- [ ] **Step 5: Commit.** `git commit -m "feat: Nova Poshta tracker (site API, Ukrainian texts)"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.** Copy `_STATUS_MAP` from ha-nova-post `parcels.py` with attribution, add `"80"` and `"81"` → `IN_TRANSIT`, and register the tracker in `build_trackers`.
+- [x] **Step 4: Run the tests.** Expected: PASS.
+- [x] **Step 5: Commit.** `git commit -m "feat: Nova Poshta tracker (site API, Ukrainian texts)"`
 
 ### Task 7: Meest tracker
 
@@ -347,15 +347,15 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 **Interfaces:**
 - Produces: `MeestTracker(session)`, `STATUS_MAP`, `MEEST_PAGE = "https://t.meest-group.com/n/{number}"`, `MEEST_GET = "https://t.meest-group.com/get.php?what=tracking&test&number={number}&lang=uk&ext_track=&chk={chk}"`.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_meest_chk`: the page HTML contains `var salt = '0123456789abcdef0123456789abcdef'`; the POST URL carries `chk == md5(salt + number + salt)`.
   - `test_meest_parse` (ha-meest fixture): rows from `result_table/items`, sorted by `DateTimeAction`; `code` = `StatusCode`; `text` = `ActionMessages`; location = `City`; status via `STATUS_MAP`.
   - `test_meest_empty_is_none`: an empty `result_table` → `None`.
   - `test_meest_no_salt_raises`: no salt in the page → `CarrierError`.
-- [ ] **Step 2: Run the tests.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Copy `STATUS_MAP` from ha-meest `status.py` with attribution. The POST has an empty body and `Accept: application/xml, text/xml`; parse with `xml.etree.ElementTree`.
-- [ ] **Step 4: Run the tests.** Expected: PASS.
-- [ ] **Step 5: Commit.** `git commit -m "feat: Meest tracker (best effort)"`
+- [x] **Step 2: Run the tests.** Expected: FAIL.
+- [x] **Step 3: Implement.** Copy `STATUS_MAP` from ha-meest `status.py` with attribution. The POST has an empty body and `Accept: application/xml, text/xml`; parse with `xml.etree.ElementTree`.
+- [x] **Step 4: Run the tests.** Expected: PASS.
+- [x] **Step 5: Commit.** `git commit -m "feat: Meest tracker (best effort)"`
 
 ### Task 8: Parcel merge and status rules
 

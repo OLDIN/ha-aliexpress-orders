@@ -1,5 +1,29 @@
-# секрети й особисті дані — ніколи в git
+# Secrets and personal data — never in git
 *cookies*
 *.har
 captures/
+.hygiene-deny
+.env
+
+# Python / tools
 __pycache__/
+.pytest*
+*.egg-info
+.coverage
+coverage.xml
+.ruff_cache
+.mypy_cache
+.python-version
+.venv-ha/
+.hassfest-core/
+
+# Card tests
+node_modules/
+# Output of failed snapshot comparisons (the reference *.png files are committed)
+tests/js/__snapshots__/*-diff.png
+
+# misc
+.DS_Store
+.vscode/settings.json
+ha_config/
+.superpowers/

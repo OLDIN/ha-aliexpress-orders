@@ -10,9 +10,10 @@
 - друкується тільки: замовлення, статус, перевізник, трек-номер, останні події.
 
 Запуск (у своєму терміналі):
-    /opt/homebrew/bin/uv run ~/projects/ha-parcels/tools/ali_probe.py ~/ali-cookies.txt
+    /opt/homebrew/bin/uv run ~/projects/ha-aliexpress-orders/tools/ali_probe.py ~/ali-cookies.txt
     ... --structure   # додатково: структура відповіді списку (лише ключі, без значень)
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -29,8 +30,10 @@ TRACK_API = "mtop.ae.ld.querydetail"
 # appKey з HAR: сторінка замовлень (order.count) і сторінка трекінгу (querydetail)
 LIST_APP_KEYS = ["24815441", "12574478"]
 TRACK_APP_KEY = "12574478"
-UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+UA = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 MAX_ORDERS = 15
 
 
@@ -60,11 +63,24 @@ def call(jar: dict[str, str], api: str, data: dict, app_key: str, referer: str) 
         token = jar.get("_m_h5_tk", "").split("_")[0]
         t = str(int(time.time() * 1000))
         sign = hashlib.md5(f"{token}&{t}&{app_key}&{payload}".encode()).hexdigest()
-        params = {"jsv": "2.5.1", "appKey": app_key, "t": t, "sign": sign, "api": api,
-                  "v": "1.0", "timeout": "15000", "type": "originaljson",
-                  "dataType": "json", "data": payload}
-        headers = {"User-Agent": UA, "Referer": referer, "Accept": "application/json",
-                   "Cookie": "; ".join(f"{k}={v}" for k, v in jar.items())}
+        params = {
+            "jsv": "2.5.1",
+            "appKey": app_key,
+            "t": t,
+            "sign": sign,
+            "api": api,
+            "v": "1.0",
+            "timeout": "15000",
+            "type": "originaljson",
+            "dataType": "json",
+            "data": payload,
+        }
+        headers = {
+            "User-Agent": UA,
+            "Referer": referer,
+            "Accept": "application/json",
+            "Cookie": "; ".join(f"{k}={v}" for k, v in jar.items()),
+        }
         r = requests.get(BASE.format(api=api), params=params, headers=headers, timeout=20)
         for c in r.cookies:  # сервер оновлює токен через Set-Cookie
             jar[c.name] = c.value
@@ -99,8 +115,7 @@ def walk_orders(node, found: dict) -> None:
         if isinstance(oid, (str, int)) and str(oid).isdigit() and len(str(oid)) >= 10:
             rec = found.setdefault(str(oid), {})
             for k, v in node.items():
-                if isinstance(v, (str, int)) and ("status" in k.lower() or "title" in k.lower()
-                                                 or "name" in k.lower()):
+                if isinstance(v, (str, int)) and ("status" in k.lower() or "title" in k.lower() or "name" in k.lower()):
                     rec.setdefault(k, v)
         for v in node.values():
             walk_orders(v, found)
@@ -144,9 +159,14 @@ def main() -> None:
     region = cookie_field(jar, "aep_usuc_f", "region") or "UA"
     lang = cookie_field(jar, "aep_usuc_f", "b_locale") or "en_US"
     tz = time.strftime("%z")  # +0200
-    list_data = {"statusTab": None, "renderType": "init", "clientPlatform": "pc",
-                 "shipToCountry": "US" if region == "CN" else region, "_lang": lang,
-                 "timeZone": f"GMT{tz}"}
+    list_data = {
+        "statusTab": None,
+        "renderType": "init",
+        "clientPlatform": "pc",
+        "shipToCountry": "US" if region == "CN" else region,
+        "_lang": lang,
+        "timeZone": f"GMT{tz}",
+    }
 
     js = {}
     for key in LIST_APP_KEYS:
@@ -170,10 +190,21 @@ def main() -> None:
         title = next((str(v) for k, v in info.items() if "title" in k.lower() or "name" in k.lower()), "")
         status = next((str(v) for k, v in info.items() if "status" in k.lower()), "")
         print(f"Замовлення …{oid[-4:]} | {status} | {title[:60]}")
-        tj = call(jar, TRACK_API, {"tradeOrderId": oid, "tradeOrderLineId": "", "terminalType": "PC",
-                                   "needPageDisplayInfo": True, "timeZone": tz_track,
-                                   "_lang": "en_UA", "_currency": "USD"},
-                  TRACK_APP_KEY, "https://www.aliexpress.com/p/tracking/index.html")
+        tj = call(
+            jar,
+            TRACK_API,
+            {
+                "tradeOrderId": oid,
+                "tradeOrderLineId": "",
+                "terminalType": "PC",
+                "needPageDisplayInfo": True,
+                "timeZone": tz_track,
+                "_lang": "en_UA",
+                "_currency": "USD",
+            },
+            TRACK_APP_KEY,
+            "https://www.aliexpress.com/p/tracking/index.html",
+        )
         if not ret_ok(tj):
             print(f"   трекінг: {explain(tj)}")
         else:
@@ -181,11 +212,15 @@ def main() -> None:
             if not lines:
                 print("   трекінгу ще немає")
             for line in lines:
-                print(f"   перевізник: {line.get('logisticsCarrierName')} | трек: {line.get('mailNo')}"
-                      f" | первинний: {line.get('originMailNo')}")
+                print(
+                    f"   перевізник: {line.get('logisticsCarrierName')} | трек: {line.get('mailNo')}"
+                    f" | первинний: {line.get('originMailNo')}"
+                )
                 for ev in (line.get("detailList") or [])[:3]:
-                    print(f"     {ts(ev.get('time'))} {ev.get('trackingPrimaryCode')} — "
-                          f"{(ev.get('trackingDetailDesc') or '')[:80]}")
+                    print(
+                        f"     {ts(ev.get('time'))} {ev.get('trackingPrimaryCode')} — "
+                        f"{(ev.get('trackingDetailDesc') or '')[:80]}"
+                    )
         print()
         time.sleep(1.5)
 

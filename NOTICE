@@ -1,0 +1,11 @@
+AliExpress Orders
+Copyright (c) 2026 OLDIN, MIT License (see LICENSE).
+
+Parts of the carrier status tables and the Meest tracking check are adapted from
+these projects by ha-parcel-integrations, MIT License:
+
+- ha-ukrposhta  https://github.com/ha-parcel-integrations/ha-ukrposhta
+- ha-nova-post  https://github.com/ha-parcel-integrations/ha-nova-post
+- ha-meest      https://github.com/ha-parcel-integrations/ha-meest
+
+Each adapted module names its source in its header comment.

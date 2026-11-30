@@ -65,7 +65,7 @@
 
 ```python
 def test_flags_cookie_value(tmp_path):
-    f = tmp_path / "a.txt"; f.write_text("x\ncookie: _m_h5_tk=0123456789abcdef_1700000000000; a=b\n")
+    f = tmp_path / "a.txt"; f.write_text("x\ncookie: _m_h5_tk=0123456789abcdef_1700000000000; a=b\n")  # hygiene: allow
     assert check_files([f], set()) == [(f, 2, "_m_h5_tk")]
 
 def test_ignores_code_and_docs_mentions(tmp_path):

@@ -1,0 +1,19 @@
+{
+  "name": "ha-aliexpress-orders",
+  "private": true,
+  "description": "Tests for the aliexpress-orders-card dashboard card",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "jsdom": "^31.0.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "puppeteer": "^25.16.0",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  }
+}

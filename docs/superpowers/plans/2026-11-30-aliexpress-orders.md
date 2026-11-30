@@ -609,7 +609,7 @@ async def test_post_sends_data_in_body(aioclient_mock): ...
 - Modify: vault note `ha-parcels.md` (tick the TODOs this release proves)
 
 - [x] **Step 1: Write the README and release notes.** Run `scripts/check.sh` and `python3 tools/hygiene_check.py $(git ls-files)`. Expected: clean.
-- [ ] **Step 2: Release.** Open a PR and get CI green. After the owner says yes, merge; tag `v0.1.0` via `scripts/bump_version.py` and the Release workflow.
+- [x] **Step 2: Release.** Open a PR and get CI green. After the owner says yes, merge; tag `v0.1.0` via `scripts/bump_version.py` and the Release workflow.
 - [ ] **Step 3: Owner installs.** HACS → Custom repositories → `https://github.com/OLDIN/ha-aliexpress-orders`, install, restart. Add the integration and paste the cookie in the HA UI (the owner does this; Claude never sees the cookie). Put the card on a «Посилки» view. The owner subscribes to the topic «Посилки» in their notify-subscriptions card (All mine or picked devices); nobody else is subscribed.
 - [ ] **Step 4: Live check with the owner.** Claude checks through the HA API, using entity states and the WS payload shape, never the entry data.
   - Parcels appear without typing numbers.

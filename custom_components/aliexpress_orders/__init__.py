@@ -5,7 +5,8 @@ from __future__ import annotations
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_SERVICE_REGISTERED
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
@@ -14,7 +15,7 @@ from .aliexpress.mtop import MtopClient, parse_cookie_header
 from .carriers import build_trackers
 from .const import CONF_COOKIE, DOMAIN
 from .coordinator import ParcelsCoordinator
-from .notify import ParcelNotifier
+from .notify import NOTIFY_DOMAIN, ParcelNotifier
 from .frontend import async_register_frontend
 from .services import async_register_services
 from .websocket import async_register_websocket
@@ -31,7 +32,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_services(hass)
     async_register_websocket(hass)
     await async_register_frontend(hass)
-    hass.data[DOMAIN] = ParcelNotifier(hass)
+    notifier = hass.data[DOMAIN] = ParcelNotifier(hass)
+
+    # The «Посилки» topic should exist right away, so the owner can subscribe before the first push.
+    # At startup ha-notify-subscriptions may load after us: create the topic once its action appears.
+    @callback
+    def on_service_registered(event: Event) -> None:
+        if event.data["domain"] == NOTIFY_DOMAIN and event.data["service"] == "set_topic":
+            hass.async_create_task(notifier.async_ensure_topic(), f"{DOMAIN} parcels topic")
+
+    hass.bus.async_listen(EVENT_SERVICE_REGISTERED, on_service_registered)
+    hass.async_create_task(notifier.async_ensure_topic(), f"{DOMAIN} parcels topic")
     return True
 
 

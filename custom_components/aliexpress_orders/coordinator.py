@@ -128,6 +128,8 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
         changes = await self.async_sync_aliexpress(now, forced=self._forced)
         changes += await self.async_poll_carriers(now)
         purge(self.state.parcels, now)
+        if self.notifier is not None:
+            await self.notifier.async_ensure_topic()
         if announce:
             self._fire_events(changes)
             await self._notify(changes)

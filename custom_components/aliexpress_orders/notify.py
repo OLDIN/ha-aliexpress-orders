@@ -60,6 +60,7 @@ class ParcelNotifier:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.notify")
+        self._topic_created = False
 
     async def async_parcel_moment(self, parcel: Parcel, moment: Moment) -> None:
         """At most one push per parcel and moment, also across restarts (parcel.notified is stored)."""
@@ -72,11 +73,18 @@ class ParcelNotifier:
         await self._send(SESSION_TITLE, SESSION_MESSAGE)
 
     async def async_ensure_topic(self) -> None:
-        data = await self._store.async_load() or {}
-        if data.get("topic_created"):
+        """Create the topic once, as soon as ha-notify-subscriptions is there (so the owner can subscribe early)."""
+        if self._topic_created or not self.hass.services.has_service(NOTIFY_DOMAIN, "set_topic"):
             return
-        await self.hass.services.async_call(NOTIFY_DOMAIN, "set_topic", dict(TOPIC), blocking=True)
-        await self._store.async_save({"topic_created": True})
+        data = await self._store.async_load() or {}
+        if not data.get("topic_created"):
+            try:
+                await self.hass.services.async_call(NOTIFY_DOMAIN, "set_topic", dict(TOPIC), blocking=True)
+            except HomeAssistantError as err:
+                _LOGGER.debug("Parcels topic not created: %s", err)
+                return
+            await self._store.async_save({"topic_created": True})
+        self._topic_created = True
 
     async def _send(self, title: str, message: str) -> None:
         if not self.hass.services.has_service(NOTIFY_DOMAIN, "send"):

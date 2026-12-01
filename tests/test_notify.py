@@ -152,3 +152,30 @@ async def test_first_sync_silent_then_pushes(
     moments = [call.args[1] for call in notifier.async_parcel_moment.await_args_list]
     assert moments == ["handed_over", "at_pickup_point"]
     assert notifier.async_parcel_moment.await_args_list[0].args[0].id == "RC000000002EE"
+
+
+async def test_ensure_topic_without_notify_subscriptions_does_nothing(hass: HomeAssistant) -> None:
+    await ParcelNotifier(hass).async_ensure_topic()  # no notify_subscriptions: no error, no flag
+    topics = async_mock_service(hass, "notify_subscriptions", "set_topic")
+    await ParcelNotifier(hass).async_ensure_topic()
+    assert len(topics) == 1
+
+
+async def test_topic_created_on_the_first_sync(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The owner must be able to subscribe before any parcel moment happens."""
+
+    async def pause(seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(coordinator_module, "_pause", pause)
+    topics = async_mock_service(hass, "notify_subscriptions", "set_topic")
+    sends = async_mock_service(hass, "notify_subscriptions", "send")
+    freezer.move_to(NOW)
+    coordinator, _ = await make_coordinator(hass, FakeClient(), {}, ParcelNotifier(hass))
+    await coordinator.async_refresh()
+    assert len(topics) == 1 and sends == []  # the topic exists, the first sync stays silent
+    freezer.move_to(NOW + timedelta(hours=1))
+    await coordinator.async_refresh()
+    assert len(topics) == 1

@@ -1,5 +1,7 @@
 # AliExpress Orders for Home Assistant
 
+<img src="custom_components/aliexpress_orders/brand/icon.png" alt="" width="96" align="right">
+
 Your AliExpress orders show up in Home Assistant by themselves, as parcels: no tracking numbers to type.
 The integration finds out which Ukrainian carrier has each parcel (Ukrposhta, Nova Poshta or Meest), follows it
 there, shows everything in one dashboard card «Посилки» and can push the key moments to your phone.

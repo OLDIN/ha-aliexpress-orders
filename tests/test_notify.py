@@ -179,3 +179,30 @@ async def test_topic_created_on_the_first_sync(
     freezer.move_to(NOW + timedelta(hours=1))
     await coordinator.async_refresh()
     assert len(topics) == 1
+
+
+async def test_topic_created_as_soon_as_notify_subscriptions_loads(hass: HomeAssistant) -> None:
+    """At startup our integration may come up before ha-notify-subscriptions: do not wait an hour for the topic."""
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.aliexpress_orders.const import DOMAIN
+
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    topics = async_mock_service(hass, "notify_subscriptions", "set_topic")  # it loads later
+    await hass.async_block_till_done()
+    assert [call.data["id"] for call in topics] == ["parcels"]
+    async_mock_service(hass, "notify_subscriptions", "send")
+    await hass.async_block_till_done()
+    assert len(topics) == 1
+
+
+async def test_topic_created_at_setup_when_notify_subscriptions_is_already_there(hass: HomeAssistant) -> None:
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.aliexpress_orders.const import DOMAIN
+
+    topics = async_mock_service(hass, "notify_subscriptions", "set_topic")
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    assert len(topics) == 1

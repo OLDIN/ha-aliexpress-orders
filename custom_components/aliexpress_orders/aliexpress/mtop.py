@@ -88,6 +88,10 @@ class MtopClient:
     def cookies(self) -> dict[str, str]:
         return dict(self._jar)
 
+    def replace_cookies(self, cookies: dict[str, str]) -> None:
+        """A fresh session from outside: nothing of the old one is kept."""
+        self._jar = dict(cookies)
+
     async def call(
         self,
         api: str,

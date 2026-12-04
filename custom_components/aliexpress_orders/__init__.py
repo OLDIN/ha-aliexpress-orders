@@ -16,6 +16,7 @@ from .carriers import build_trackers
 from .const import CONF_COOKIE, DOMAIN
 from .coordinator import ParcelsCoordinator
 from .notify import NOTIFY_DOMAIN, ParcelNotifier
+from .push import async_register_push
 from .frontend import async_register_frontend
 from .services import async_register_services
 from .websocket import async_register_websocket
@@ -62,6 +63,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AliExpressOrdersConfigEn
     client.on_cookies = coordinator.save_cookies
     await coordinator.async_load()
     entry.runtime_data = coordinator
+    async_register_push(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # The first sync makes a dozen spaced-out calls: run it in the background, stored parcels show meanwhile
     entry.async_create_background_task(hass, coordinator.async_refresh(), f"{DOMAIN} first refresh")

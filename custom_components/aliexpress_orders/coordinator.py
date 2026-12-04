@@ -71,6 +71,8 @@ class MtopCaller(Protocol):
         extra_params: dict[str, str] | None = None,
     ) -> dict[str, Any]: ...
 
+    def replace_cookies(self, cookies: dict[str, str]) -> None: ...
+
 
 async def _pause(seconds: float) -> None:
     """Space AliExpress calls out (patched away in tests)."""
@@ -99,6 +101,7 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
         self.state = StoredState()
         self.ali_state: Literal["ok", "auth_failed", "captcha"] = "ok"
         self._forced = False
+        self.last_push: datetime | None = None  # the last cookies the extension sent
         self.data = self.state.parcels
 
     async def async_load(self) -> None:

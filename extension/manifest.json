@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "AliExpress Orders для Home Assistant",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Інколи відкриває замовлення AliExpress, щоб сесія жила, і передає її cookies тільки у ваш Home Assistant.",
   "permissions": ["alarms", "cookies", "idle", "storage", "scripting"],
   "host_permissions": ["*://*.aliexpress.com/*"],
   "optional_host_permissions": ["https://*/*"],
   "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_popup": "popup.html", "default_title": "AliExpress → Home Assistant" },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }, "default_popup": "popup.html", "default_title": "AliExpress → Home Assistant" },
   "options_ui": { "page": "options.html", "open_in_tab": true }
 }

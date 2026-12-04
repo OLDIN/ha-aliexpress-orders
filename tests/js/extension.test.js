@@ -72,4 +72,10 @@ describe('push to Home Assistant', () => {
     const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
     expect(manifest.host_permissions).toEqual(['*://*.aliexpress.com/*']);
   });
+
+  test('every icon the manifest names is in the extension', () => {
+    const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+    const files = [...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon)];
+    for (const file of files) expect(readFileSync(`extension/${file}`).subarray(1, 4).toString()).toBe('PNG');
+  });
 });

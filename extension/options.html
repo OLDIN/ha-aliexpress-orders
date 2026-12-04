@@ -1,19 +1,27 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>AliExpress → Home Assistant</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="ui.css">
 <style>
-  body { max-width: 520px; margin: 32px auto; font: 14px system-ui, sans-serif; color-scheme: light dark; }
-  label { display: block; margin: 12px 0 4px; }
-  input { width: 100%; box-sizing: border-box; padding: 6px; }
-  button { margin-top: 12px; }
+  body { max-width: 480px; margin: 40px auto; padding: 0 16px; font-size: 14px; }
+  h1 { font-size: 18px; }
+  header { margin-bottom: 16px; }
+  label { display: block; margin: 14px 0 4px; }
+  input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+  button { margin-top: 18px; }
 </style>
+<header>
+  <img src="icons/icon48.png" width="40" height="40" alt="">
+  <h1>Посилки з AliExpress</h1>
+</header>
 <p>Адресу й токен дає Home Assistant: AliExpress Orders → «Налаштувати».</p>
 <form>
   <label for="url">Адреса</label>
-  <input id="url" type="password" autocomplete="off" required>
+  <input id="url" type="text" autocomplete="off" spellcheck="false" required>
   <label for="token">Токен</label>
   <input id="token" type="password" autocomplete="off" required>
-  <button>Зберегти</button>
+  <button class="primary">Зберегти</button>
 </form>
 <p id="status" role="status"></p>
 <script type="module" src="options.js"></script>

@@ -1,0 +1,16 @@
+:root {
+  color-scheme: light dark;
+  --accent: #d8430f;
+  --accent-hover: #b93708;
+  --line: light-dark(#d9d6d4, #4a4644);
+  --muted: light-dark(#6b6561, #aaa39f);
+}
+body { font: 13px/1.4 system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 10px; }
+h1 { margin: 0; font-size: 14px; font-weight: 600; }
+button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: var(--accent-hover); }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -8,21 +8,24 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 from aiohttp import web
 from homeassistant.components import webhook
-from homeassistant.config_entries import SOURCE_REAUTH
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .aliexpress.mtop import AliAuthError, AliCaptchaError, AliError, parse_cookie_header
-from .config_flow import InvalidCookie, validate_cookie
+from .config_flow import AccountInfo, InvalidCookie, validate_cookie
 from .const import CONF_COOKIE, CONF_PUSH_TOKEN, CONF_PUSH_WEBHOOK_ID, DOMAIN, PUSH_MAX_BYTES, PUSH_MIN_INTERVAL
 
 if TYPE_CHECKING:
     from . import AliExpressOrdersConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
 
 
 @callback
@@ -33,7 +36,11 @@ def async_register_push(hass: HomeAssistant, entry: AliExpressOrdersConfigEntry)
         return
 
     async def handle(hass: HomeAssistant, webhook_id: str, request: web.Request) -> web.Response:
-        status, result = await _async_receive(hass, entry, request)
+        try:
+            status, result = await _async_receive(hass, entry, request)
+        except Exception as err:  # HA would log the secret address; the message may hold request data
+            _LOGGER.error("Cookies from the extension were not taken: %s", type(err).__name__)
+            status, result = HTTPStatus.INTERNAL_SERVER_ERROR, "error"
         return web.json_response({"result": result}, status=status)
 
     webhook.async_register(
@@ -45,8 +52,8 @@ def async_register_push(hass: HomeAssistant, entry: AliExpressOrdersConfigEntry)
 async def _async_receive(
     hass: HomeAssistant, entry: AliExpressOrdersConfigEntry, request: web.Request
 ) -> tuple[HTTPStatus, str]:
-    expected = f"Bearer {entry.data[CONF_PUSH_TOKEN]}"
-    if not hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected.encode()):
+    authorization = request.headers.get("Authorization", "")
+    if not _token_matches(entry, authorization):
         return HTTPStatus.UNAUTHORIZED, "unauthorized"
 
     raw = await _async_cookie(request)
@@ -61,6 +68,7 @@ async def _async_receive(
         return HTTPStatus.TOO_MANY_REQUESTS, "too_soon"
     coordinator.last_push = now
 
+    info: AccountInfo | None = None
     try:
         info = await validate_cookie(hass, raw)
     except InvalidCookie:
@@ -68,20 +76,46 @@ async def _async_receive(
     except AliAuthError:
         return HTTPStatus.UNPROCESSABLE_ENTITY, "invalid_auth"
     except AliCaptchaError:
-        return HTTPStatus.SERVICE_UNAVAILABLE, "captcha"
+        pass
     except AliError:
         return HTTPStatus.SERVICE_UNAVAILABLE, "cannot_connect"
-    if entry.unique_id and info.unique_id != entry.unique_id:
+
+    # The entry may have been reloaded or reconfigured while AliExpress was answering
+    if entry.state is not ConfigEntryState.LOADED:
+        return HTTPStatus.SERVICE_UNAVAILABLE, "reloading"
+    if not _token_matches(entry, authorization):
+        return HTTPStatus.UNAUTHORIZED, "unauthorized"
+    coordinator = entry.runtime_data
+
+    if info is None:
+        coordinator.pause_for_captcha(dt_util.utcnow())
+        await coordinator.async_save()
+        return HTTPStatus.SERVICE_UNAVAILABLE, "captcha"
+    if not _same_account(hass, entry, info.unique_id):
         return HTTPStatus.CONFLICT, "wrong_account"
 
-    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_COOKIE: info.cookie})
-    if coordinator.ali_state == "auth_failed":
+    expired = coordinator.ali_state == "auth_failed" or any(entry.async_get_active_flows(hass, {SOURCE_REAUTH}))
+    hass.config_entries.async_update_entry(
+        entry, unique_id=entry.unique_id or info.unique_id, data={**entry.data, CONF_COOKIE: info.cookie}
+    )
+    coordinator.client.replace_cookies(parse_cookie_header(info.cookie))
+    if expired:
         for flow in list(entry.async_get_active_flows(hass, {SOURCE_REAUTH})):
             hass.config_entries.flow.async_abort(flow["flow_id"])
         hass.config_entries.async_schedule_reload(entry.entry_id)
-    else:
-        coordinator.client.replace_cookies(parse_cookie_header(info.cookie))
     return HTTPStatus.OK, "ok"
+
+
+def _token_matches(entry: AliExpressOrdersConfigEntry, authorization: str) -> bool:
+    expected = f"Bearer {entry.data[CONF_PUSH_TOKEN]}"
+    return hmac.compare_digest(authorization.encode(), expected.encode())
+
+
+def _same_account(hass: HomeAssistant, entry: AliExpressOrdersConfigEntry, account: str | None) -> bool:
+    """An entry that does not know its account yet takes the first one that no other entry has."""
+    if entry.unique_id:
+        return account == entry.unique_id
+    return account is None or hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, account) is None
 
 
 async def _async_cookie(request: web.Request) -> str | None:

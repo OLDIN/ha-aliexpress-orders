@@ -82,6 +82,7 @@ class MtopClient:
     ) -> None:
         self._session = session
         self._jar = dict(cookies)
+        self._generation = 0  # grows when the cookies are replaced from outside
         self.on_cookies = on_cookies  # set after construction when the owner is created later
 
     @property
@@ -91,6 +92,7 @@ class MtopClient:
     def replace_cookies(self, cookies: dict[str, str]) -> None:
         """A fresh session from outside: nothing of the old one is kept."""
         self._jar = dict(cookies)
+        self._generation += 1
 
     async def call(
         self,
@@ -115,12 +117,17 @@ class MtopClient:
     ) -> dict[str, Any]:
         payload = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
         ret = ""
+        generation = self._generation
         for _ in range(2):  # the second time with the token the server has just set
             body = await self._request(api, payload, app_key, referer, method, extra)
             ret = " ".join(body.get("ret") or [])
+            succeeded = any(item.startswith("SUCCESS") for item in body.get("ret") or [])
+            if not succeeded and generation != self._generation:
+                # The complaint is about cookies that are gone: it says nothing about the new ones
+                raise AliApiError(f"{api}: cookies were replaced during the call")
             if any(marker in ret for marker in _TOKEN_RETRY):
                 continue
-            if any(item.startswith("SUCCESS") for item in body.get("ret") or []):
+            if succeeded:
                 result = body.get("data")
                 return result if isinstance(result, dict) else {}
             raise _classify(ret)
@@ -129,6 +136,7 @@ class MtopClient:
     async def _request(
         self, api: str, payload: str, app_key: str, referer: str, method: str, extra: dict[str, str]
     ) -> dict[str, Any]:
+        generation = self._generation
         token = self._jar.get(_TOKEN_COOKIE, "").split("_")[0]
         t = str(int(time.time() * 1000))
         params = {
@@ -160,8 +168,9 @@ class MtopClient:
                     url, params={**params, "data": payload}, headers=headers, timeout=_TIMEOUT
                 )
             async with response:
-                for name, morsel in response.cookies.items():
-                    self._jar[name] = morsel.value
+                if generation == self._generation:  # never mix an old answer into new cookies
+                    for name, morsel in response.cookies.items():
+                        self._jar[name] = morsel.value
                 text = await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
             raise AliApiError(f"{api}: {type(err).__name__}") from None

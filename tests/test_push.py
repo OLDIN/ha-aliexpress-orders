@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -9,6 +10,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -33,10 +35,12 @@ def no_refresh():
         yield
 
 
-async def _setup(hass: HomeAssistant, **data: str) -> MockConfigEntry:
+async def _setup(hass: HomeAssistant, unique_id: str | None = "1234", **data: str) -> MockConfigEntry:
     assert await async_setup_component(hass, "webhook", {})
     entry = MockConfigEntry(
-        domain=DOMAIN, unique_id="1234", data={"cookie": "old=1", "push_webhook_id": HOOK, "push_token": TOKEN, **data}
+        domain=DOMAIN,
+        unique_id=unique_id,
+        data={"cookie": "old=1", "push_webhook_id": HOOK, "push_token": TOKEN, **data},
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -188,3 +192,91 @@ async def test_diagnostics_hide_the_address_and_token(hass: HomeAssistant, clien
     entry = await _setup(hass)
     text = str(await async_get_config_entry_diagnostics(hass, entry))
     assert HOOK not in text and TOKEN not in text
+
+
+async def test_unexpected_error_does_not_log_the_address(hass: HomeAssistant, client, caplog) -> None:
+    entry = await _setup(hass)
+    with patch(VALIDATE, side_effect=ValueError("surprise")):
+        response = await client.post(URL, json=BODY, headers=AUTH)
+    assert response.status == 500 and await response.json() == {"result": "error"}
+    assert entry.data["cookie"] == "old=1"
+    loud = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
+    assert any("ValueError" in message for message in loud)
+    assert not any(HOOK in message or "surprise" in message for message in loud)
+
+
+async def test_reload_during_the_check_keeps_the_push(hass: HomeAssistant, client) -> None:
+    entry = await _setup(hass)
+    before = entry.runtime_data
+
+    async def reload_meanwhile(*_) -> AccountInfo:
+        await hass.config_entries.async_reload(entry.entry_id)
+        return AccountInfo("new=2", "1234")
+
+    with patch(VALIDATE, side_effect=reload_meanwhile):
+        response = await client.post(URL, json=BODY, headers=AUTH)
+    assert response.status == 200
+    assert entry.runtime_data is not before and entry.runtime_data.client.cookies == {"new": "2"}
+    assert entry.data["cookie"] == "new=2"
+
+
+async def test_token_replaced_during_the_check_is_refused(hass: HomeAssistant, client) -> None:
+    entry = await _setup(hass)
+
+    async def regenerate_meanwhile(*_) -> AccountInfo:
+        hass.config_entries.async_update_entry(entry, data={**entry.data, "push_token": "another"})
+        return AccountInfo("new=2", "1234")
+
+    with patch(VALIDATE, side_effect=regenerate_meanwhile):
+        response = await client.post(URL, json=BODY, headers=AUTH)
+    assert response.status == 401 and entry.data["cookie"] == "old=1"
+
+
+async def test_entry_unloaded_during_the_check_saves_nothing(hass: HomeAssistant, client) -> None:
+    entry = await _setup(hass)
+
+    async def unload_meanwhile(*_) -> AccountInfo:
+        await hass.config_entries.async_unload(entry.entry_id)
+        return AccountInfo("new=2", "1234")
+
+    with patch(VALIDATE, side_effect=unload_meanwhile):
+        response = await client.post(URL, json=BODY, headers=AUTH)
+    assert response.status == 503 and await response.json() == {"result": "reloading"}
+    assert entry.data["cookie"] == "old=1"
+
+
+async def test_captcha_during_a_push_pauses_aliexpress(hass: HomeAssistant, client) -> None:
+    entry = await _setup(hass)
+    with patch(VALIDATE, side_effect=AliCaptchaError("captcha")):
+        await client.post(URL, json=BODY, headers=AUTH)
+    coordinator = entry.runtime_data
+    assert coordinator.state.paused_until is not None and coordinator.ali_state == "captcha"
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"captcha_{entry.entry_id}")
+    assert issue is not None
+
+
+async def test_captcha_during_a_push_keeps_the_session_expired(hass: HomeAssistant, client) -> None:
+    entry = await _setup(hass)
+    await entry.runtime_data._session_expired()
+    with patch(VALIDATE, side_effect=AliCaptchaError("captcha")):
+        await client.post(URL, json=BODY, headers=AUTH)
+    assert entry.runtime_data.ali_state == "auth_failed" and entry.runtime_data.state.paused_until is not None
+
+
+async def test_the_first_push_fixes_the_account(hass: HomeAssistant, client) -> None:
+    entry = await _setup(hass, unique_id=None)
+    with _valid(account="1234"):
+        assert (await client.post(URL, json=BODY, headers=AUTH)).status == 200
+    assert entry.unique_id == "1234"
+    entry.runtime_data.last_push = None
+    with _valid(cookie="other=3", account="9999"):
+        assert (await client.post(URL, json=BODY, headers=AUTH)).status == 409
+    assert entry.data["cookie"] == "new=2"
+
+
+async def test_an_account_of_another_entry_is_refused(hass: HomeAssistant, client) -> None:
+    MockConfigEntry(domain=DOMAIN, unique_id="9999", data={"cookie": "x=1"}).add_to_hass(hass)
+    entry = await _setup(hass, unique_id=None)
+    with _valid(account="9999"):
+        response = await client.post(URL, json=BODY, headers=AUTH)
+    assert response.status == 409 and entry.unique_id is None

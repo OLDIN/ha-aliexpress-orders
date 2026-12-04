@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Інколи відкриває замовлення AliExpress, щоб сесія жила, і передає її cookies тільки у ваш Home Assistant.",
   "permissions": ["alarms", "cookies", "idle", "storage", "scripting"],
-  "host_permissions": ["https://*.aliexpress.com/*"],
+  "host_permissions": ["*://*.aliexpress.com/*"],
   "optional_host_permissions": ["https://*/*"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_popup": "popup.html", "default_title": "AliExpress → Home Assistant" },

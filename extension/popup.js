@@ -11,6 +11,8 @@ const PUSH = {
   captcha: 'AliExpress просить капчу',
   cannot_connect: 'HA не достукався до AliExpress',
   too_soon: 'щойно передавали',
+  reloading: 'HA саме перезавантажував інтеграцію',
+  error: 'помилка в HA, дивись його лог',
   unreachable: 'HA недоступний',
 };
 const check = document.getElementById('check');

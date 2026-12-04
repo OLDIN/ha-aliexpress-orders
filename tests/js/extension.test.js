@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
   MIN_INTERVAL_MS,
@@ -64,5 +65,11 @@ describe('push to Home Assistant', () => {
     expect(pushOutcome(200, null)).toBe('no_webhook');
     expect(pushOutcome(409, { result: 'wrong_account' })).toBe('wrong_account');
     expect(pushOutcome(502, null)).toBe('http_502');
+  });
+
+  // chrome.cookies hides a cookie without the Secure flag unless its http address is allowed too
+  test('reads every AliExpress cookie, and no other site is allowed up front', () => {
+    const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+    expect(manifest.host_permissions).toEqual(['*://*.aliexpress.com/*']);
   });
 });

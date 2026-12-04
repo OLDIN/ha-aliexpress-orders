@@ -233,7 +233,7 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
             await self._session_expired()
             return []
         except AliCaptchaError:
-            self._captcha(now)
+            self.pause_for_captcha(now)
             return []
         except AliApiError as err:
             _LOGGER.warning("AliExpress sync failed: %s", err)
@@ -243,8 +243,7 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
         self.state.initialized = True
         self.state.auth_notified = False
         self.state.paused_until = None
-        if self.ali_state == "captcha":
-            ir.async_delete_issue(self.hass, DOMAIN, self._captcha_issue)
+        ir.async_delete_issue(self.hass, DOMAIN, self._captcha_issue)
         self.ali_state = "ok"
         self.data = self.state.parcels
         return changes
@@ -328,8 +327,9 @@ class ParcelsCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
             if self.notifier is not None:
                 await self.notifier.async_session_expired()
 
-    def _captcha(self, now: datetime) -> None:
-        self.ali_state = "captcha"
+    def pause_for_captcha(self, now: datetime) -> None:
+        if self.ali_state != "auth_failed":  # an expired session stays expired
+            self.ali_state = "captcha"
         self.state.paused_until = now + CAPTCHA_PAUSE
         ir.async_create_issue(
             self.hass,

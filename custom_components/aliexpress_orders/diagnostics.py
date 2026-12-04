@@ -8,9 +8,9 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import AliExpressOrdersConfigEntry
-from .const import CONF_COOKIE
+from .const import CONF_COOKIE, CONF_PUSH_TOKEN, CONF_PUSH_WEBHOOK_ID
 
-TO_REDACT_ENTRY = {CONF_COOKIE, "unique_id"}
+TO_REDACT_ENTRY = {CONF_COOKIE, CONF_PUSH_TOKEN, CONF_PUSH_WEBHOOK_ID, "unique_id"}
 TO_REDACT_PARCEL = {
     "id",
     "mail_no",

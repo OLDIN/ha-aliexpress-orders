@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 import aiohttp
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.core import HomeAssistant
+from homeassistant.components import webhook
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.network import NoURLAvailableError
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
 from homeassistant.util import dt as dt_util
 
@@ -25,7 +28,16 @@ from .aliexpress.mtop import (
     parse_cookie_header,
 )
 from .aliexpress.orders import parse_order_page
-from .const import CONF_COOKIE, DOMAIN, LIST_API, LIST_APP_KEY, LIST_LANG, LIST_REFERER
+from .const import (
+    CONF_COOKIE,
+    CONF_PUSH_TOKEN,
+    CONF_PUSH_WEBHOOK_ID,
+    DOMAIN,
+    LIST_API,
+    LIST_APP_KEY,
+    LIST_LANG,
+    LIST_REFERER,
+)
 
 SCHEMA = vol.Schema({vol.Required(CONF_COOKIE): TextSelector(TextSelectorConfig(multiline=True))})
 
@@ -66,8 +78,36 @@ async def validate_cookie(hass: HomeAssistant, raw: str) -> AccountInfo:
     return AccountInfo(cookie=format_cookie_header(client.cookies), unique_id=unique_id)
 
 
+class BrowserExtensionFlow(OptionsFlow):
+    """Shows the address and token to paste into the browser extension; creates them on the first visit."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None and not user_input["regenerate"]:
+            return self.async_create_entry(data={})
+        entry = self.config_entry
+        if user_input is not None or CONF_PUSH_TOKEN not in entry.data:
+            new = {CONF_PUSH_WEBHOOK_ID: webhook.async_generate_id(), CONF_PUSH_TOKEN: secrets.token_urlsafe(32)}
+            self.hass.config_entries.async_update_entry(entry, data={**entry.data, **new})
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)  # (re)registers the webhook
+        webhook_id = entry.data[CONF_PUSH_WEBHOOK_ID]
+        try:
+            url = webhook.async_generate_url(self.hass, webhook_id)
+        except NoURLAvailableError:
+            url = webhook.async_generate_path(webhook_id)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({vol.Required("regenerate", default=False): bool}),
+            description_placeholders={"url": url, "token": entry.data[CONF_PUSH_TOKEN]},
+        )
+
+
 class AliExpressOrdersConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> BrowserExtensionFlow:
+        return BrowserExtensionFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

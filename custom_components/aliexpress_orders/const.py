@@ -7,6 +7,12 @@ from datetime import time, timedelta
 DOMAIN = "aliexpress_orders"
 CONF_COOKIE = "cookie"
 
+# Cookies pushed by the browser extension (push.py)
+CONF_PUSH_WEBHOOK_ID = "push_webhook_id"
+CONF_PUSH_TOKEN = "push_token"
+PUSH_MIN_INTERVAL = timedelta(minutes=1)  # every push makes one AliExpress call
+PUSH_MAX_BYTES = 64 * 1024
+
 # AliExpress web API (mtop), as the orders and tracking pages call it
 MTOP_BASE = "https://acs.aliexpress.com/h5/{api}/1.0/"
 LIST_API = "mtop.aliexpress.trade.buyer.order.list"

@@ -55,5 +55,16 @@
       "name": "Refresh parcels",
       "description": "Poll the carriers now, and AliExpress too unless it was asked less than 10 minutes ago."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Browser extension",
+        "description": "Paste both into the extension, and nowhere else.\n\nAddress:\n\n`{url}`\n\nToken:\n\n`{token}`",
+        "data": {
+          "regenerate": "Issue a new address and token (the old ones stop working)"
+        }
+      }
+    }
   }
 }

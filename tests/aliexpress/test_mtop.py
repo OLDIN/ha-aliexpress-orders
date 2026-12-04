@@ -192,3 +192,22 @@ async def test_extra_params_go_to_the_query(hass: HomeAssistant, aioclient_mock:
     await client.call(API, {"params": "{}"}, app_key="24815441", referer="r", method="POST", extra_params=extra)
     query = aioclient_mock.mock_calls[0][1].query
     assert {k: query[k] for k in extra} == extra
+
+
+@pytest.mark.parametrize("ret", ["FAIL_SYS_SESSION_EXPIRED::x", "FAIL_SYS_TOKEN_EXPIRED::x", "RGV587_ERROR::x"])
+async def test_answer_to_replaced_cookies_changes_nothing(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, ret: str
+) -> None:
+    saved: list[dict[str, str]] = []
+    client = MtopClient(async_get_clientsession(hass), dict(JAR), on_cookies=saved.append)
+
+    async def side_effect(m: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        client.replace_cookies({"new": "2"})  # arrives while the old request is on its way
+        return AiohttpClientMockResponse(m, url, json={"ret": [ret]}, cookies={"old": "x"})
+
+    aioclient_mock.get(URL_BASE, side_effect=side_effect)
+    with pytest.raises(AliApiError):  # neither an expired session nor a captcha of the new one
+        await client.call(API, {}, app_key="1", referer="r")
+    assert client.cookies == {"new": "2"}
+    assert all(jar == {"new": "2"} for jar in saved)
+    assert aioclient_mock.call_count == 1

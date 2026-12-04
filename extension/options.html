@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>AliExpress → Home Assistant</title>
+<style>
+  body { max-width: 520px; margin: 32px auto; font: 14px system-ui, sans-serif; color-scheme: light dark; }
+  label { display: block; margin: 12px 0 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 6px; }
+  button { margin-top: 12px; }
+</style>
+<p>Адресу й токен дає Home Assistant: AliExpress Orders → «Налаштувати».</p>
+<form>
+  <label for="url">Адреса</label>
+  <input id="url" type="password" autocomplete="off" required>
+  <label for="token">Токен</label>
+  <input id="token" type="password" autocomplete="off" required>
+  <button>Зберегти</button>
+</form>
+<p id="status" role="status"></p>
+<script type="module" src="options.js"></script>

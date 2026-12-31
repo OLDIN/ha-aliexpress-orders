@@ -16,6 +16,7 @@ const STRINGS = {
     order: 'Замовлення',
     empty: 'Посилок немає',
     notSetUp: 'Інтеграція AliExpress Orders не налаштована',
+    starting: 'Home Assistant запускається…',
     authFailed: 'Сесія AliExpress закінчилась — встав cookies заново',
     captcha: 'AliExpress просить капчу — відкрий сайт у браузері',
     more: (n) => `ще ${n} ${plural(n, 'подія', 'події', 'подій')}`,
@@ -34,6 +35,7 @@ const STRINGS = {
     order: 'Order',
     empty: 'No parcels',
     notSetUp: 'AliExpress Orders is not set up',
+    starting: 'Home Assistant is starting…',
     authFailed: 'AliExpress session expired — paste fresh cookies',
     captcha: 'AliExpress asks for a captcha — open the site in your browser',
     more: (n) => `${n} more ${n === 1 ? 'event' : 'events'}`,
@@ -185,7 +187,10 @@ class AliExpressOrdersCard extends HTMLElement {
     const t = this._t;
     const title = esc(this._config.title || t.title);
     let body = '';
-    if (this._error) body = `<div class="empty">${esc(t.notSetUp)}</div>`;
+    // The card file is served before the integration is loaded; _subscribe tries again on every state change
+    const state = this._hass?.config?.state;
+    const starting = state && state !== 'RUNNING';
+    if (this._error) body = `<div class="empty">${esc(starting ? t.starting : t.notSetUp)}</div>`;
     else if (this._data) body = this._renderData(t);
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
       <div class="header"><span class="heading">${title}</span>${this._renderUpdated(t)}</div>

@@ -88,11 +88,11 @@ const DATA = {
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
-function fakeHass({ data = DATA, error, language = 'uk' } = {}) {
+function fakeHass({ data = DATA, error, language = 'uk', state = 'RUNNING' } = {}) {
   const hass = {
     language,
     locale: { language },
-    config: { time_zone: 'Europe/Kyiv' },
+    config: { time_zone: 'Europe/Kyiv', state },
     callService: vi.fn(async () => {}),
     unsubscribed: false,
     push: undefined,
@@ -299,6 +299,15 @@ describe('aliexpress-orders-card', () => {
   it('shows a clear message when the integration is not set up', async () => {
     const { root } = await mount({}, { error: { code: 'unknown_command' } });
     expect(text(root.querySelector('.empty'))).toBe('Інтеграція AliExpress Orders не налаштована');
+  });
+
+  it('waits while Home Assistant starts and fills in without a reload', async () => {
+    const { card, root } = await mount({}, { error: { code: 'unknown_command' }, state: 'STARTING' });
+    expect(text(root.querySelector('.empty'))).toBe('Home Assistant запускається…');
+
+    card.hass = fakeHass();
+    await vi.waitFor(() => expect(root.querySelector('.parcel')).not.toBeNull());
+    expect(root.textContent).not.toContain('запускається');
   });
 
   it('unsubscribes when removed from the page', async () => {

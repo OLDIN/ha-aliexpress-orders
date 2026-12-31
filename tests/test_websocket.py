@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
@@ -21,6 +22,7 @@ async def _subscribe(hass_ws_client, hass: HomeAssistant):
     return client, result["id"], event["event"]
 
 
+@pytest.mark.freeze_time(NOW)  # old parcels are hidden, then forgotten
 async def test_subscribe_sends_and_updates(hass: HomeAssistant, hass_storage: dict, hass_ws_client) -> None:
     entry = await setup_with_parcels(hass, hass_storage)
     client, sub_id, view = await _subscribe(hass_ws_client, hass)

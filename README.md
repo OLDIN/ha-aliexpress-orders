@@ -56,7 +56,7 @@ the latest event of the route, its place and time, the carrier, the tracking num
 AliExpress → carrier → pickup point → received. Tap a row for the whole route and links to the orders.
 Ukrainian or English, following Home Assistant's language; light and dark themes.
 
-YAML-mode dashboards: add the resource by hand — `/aliexpress_orders_static/aliexpress-orders-card.js` (JavaScript module).
+YAML-mode dashboards: add the resource by hand — `/local/aliexpress_orders/aliexpress-orders-card.js` (JavaScript module).
 
 ## Entities, events and actions
 
